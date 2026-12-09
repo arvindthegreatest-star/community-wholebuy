@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VGro Admin — Price &amp; Product Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    .admin-shell {
+      padding: 2.5rem 0 4rem;
+    }
+    .admin-topbar {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+      margin-bottom: 1.75rem;
+    }
+    .admin-grid-2 {
+      display: grid;
+      grid-template-columns: 0.9fr 1.6fr;
+      gap: 1.5rem;
+      margin-bottom: 1.75rem;
+    }
+    .admin-inline-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .admin-inline-row .form-group {
+      margin-bottom: 0;
+      flex: 1;
+      min-width: 150px;
+    }
+    .add-product-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.85rem;
+    }
+    .admin-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+    }
+    .admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+    .admin-table th,
+    .admin-table td {
+      padding: 0.6rem 0.65rem;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+    .admin-table th {
+      background: var(--bg-alt);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      font-weight: 700;
+      position: sticky;
+      top: 0;
+    }
+    .admin-table input,
+    .admin-table select {
+      width: 100%;
+      height: 34px;
+      padding: 0 0.5rem;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      background: var(--bg-page);
+      font-size: 0.85rem;
+    }
+    .admin-table input[type="number"] {
+      font-family: var(--font-mono);
+      text-align: right;
+    }
+    .admin-table tr.is-zero-price {
+      background: #fff9ee;
+    }
+    .admin-status-bar {
+      margin-top: 1rem;
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius-sm);
+      background: var(--sage-soft);
+      color: var(--sage-dark);
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .admin-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      margin-bottom: 1rem;
+    }
+    .admin-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+    .btn-danger-outline {
+      background: transparent;
+      color: var(--danger);
+      border: 1px solid #e4b8b3;
+    }
+    .btn-danger-outline:hover {
+      background: #fdf2f1;
+    }
+    @media (max-width: 960px) {
+      .admin-grid-2,
+      .add-product-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand" aria-label="VGro Storefront">
+        <svg class="brand-mark" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <rect width="36" height="36" rx="10" fill="#2F5D46" />
+          <path d="M18 7V29M18 11C14 11 11.5 13.5 11.5 16.5C14.5 16.5 17 14 18 11ZM18 11C22 11 24.5 13.5 24.5 16.5C21.5 16.5 19 14 18 11ZM18 18C14 18 11.5 20.5 11.5 23.5C14.5 23.5 17 21 18 18ZM18 18C22 18 24.5 20.5 24.5 23.5C21.5 23.5 19 21 18 18Z" stroke="#FBF9F5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <div>
+          <span class="brand-name">VGro Admin</span>
+          <span class="brand-tag">Price &amp; Product Manager</span>
+        </div>
+      </a>
+
+      <nav class="main-nav" aria-label="Admin navigation">
+        <a href="index.html">← Storefront</a>
+        <a href="survey.html">Open Survey Form</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="survey.html" class="btn btn-primary btn-sm">Open Survey Form</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="admin-shell">
+    <div class="container">
+      <div class="admin-topbar">
+        <div>
+          <span class="eyebrow">Live Storefront Controls</span>
+          <h1>Update Mill Prices &amp; Products</h1>
+          <p style="color: var(--ink-secondary); margin: 0;">
+            Changes saved here update the live <strong>VGro</strong> storefront immediately. Items with <code>₹0</code> price (like <em>ARISI THIPPILI</em>) are highlighted so you can set their rate.
+          </p>
+        </div>
+        <div class="admin-actions-row">
+          <button type="button" class="btn btn-primary btn-sm" id="download-shareable-html-btn">Download Shareable Form (.html)</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="copy-gsheet-script-btn">Copy Google Sheet Receiver Script</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="copy-google-form-script-btn">Copy Google Form Builder Script</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="copy-wa-invite-btn">Copy WhatsApp Invite</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="download-blank-csv-btn">Download Blank Sheet (CSV)</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="export-json-btn">Export JSON</button>
+          <label class="btn btn-secondary btn-sm" for="import-json-input" style="cursor: pointer;">Import JSON</label>
+          <input type="file" id="import-json-input" accept="application/json" hidden />
+          <button type="button" class="btn btn-danger-outline btn-sm" id="reset-defaults-btn">Reset to Defaults</button>
+        </div>
+      </div>
+
+      <div class="admin-grid-2">
+        <!-- Global Handling Fee & Coordinator WhatsApp -->
+        <section class="form-card">
+          <h3 style="margin-bottom: 0.35rem;">Storefront &amp; WhatsApp Settings</h3>
+          <p style="font-size: 0.88rem; color: var(--ink-secondary); margin-bottom: 1rem;">
+            Set your flat handling charge and the WhatsApp number where families send their survey responses directly.
+          </p>
+          <div class="admin-inline-row" style="margin-bottom: 0.85rem;">
+            <div class="form-group">
+              <label for="admin-handling-fee">Handling Charge (₹ / kg)</label>
+              <input type="number" id="admin-handling-fee" min="0" step="0.5" value="10" />
+            </div>
+            <div class="form-group">
+              <label for="admin-wa-phone">Your WhatsApp Number (with country code)</label>
+              <input type="tel" id="admin-wa-phone" placeholder="e.g., 919840012345" />
+            </div>
+            <div class="form-group" style="min-width: 260px;">
+              <label for="admin-gsheet-url">Google Sheet Web App URL (Auto-Collate)</label>
+              <input type="url" id="admin-gsheet-url" placeholder="https://script.google.com/macros/s/.../exec" />
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="save-handling-btn">Save Settings</button>
+          </div>
+        </section>
+
+        <!-- Add New Product -->
+        <section class="form-card">
+          <h3 style="margin-bottom: 0.35rem;">Add New Product</h3>
+          <p style="font-size: 0.88rem; color: var(--ink-secondary); margin-bottom: 1rem;">
+            Add a new dry staple or seasonal mill item to the VGro catalog.
+          </p>
+          <form id="add-product-form" class="add-product-grid">
+            <div class="form-group" style="margin-bottom: 0;">
+              <label for="new-name">Product Name *</label>
+              <input type="text" id="new-name" placeholder="e.g., ARISI THIPPILI" required />
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+              <label for="new-category">Category</label>
+              <select id="new-category">
+                <option value="rice">1. Rice, Millets &amp; Grains</option>
+                <option value="pulses">2. Lentils, Pulses &amp; Flours</option>
+                <option value="spices" selected>3. Spices, Herbs &amp; Seasonings</option>
+                <option value="oils">4. Cooking Oils &amp; Dairy</option>
+                <option value="pantry">5. Nuts, Sweeteners &amp; Pantry</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+              <label for="new-mill">Mill / Source</label>
+              <input type="text" id="new-mill" placeholder="e.g., SpiceHill Grinder" value="Community Mill Direct" />
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+              <label for="new-mill-price">Mill Price (₹/kg) *</label>
+              <input type="number" id="new-mill-price" min="0" step="0.5" placeholder="250" required />
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+              <label for="new-retail-price">Retail Est. (₹/kg)</label>
+              <input type="number" id="new-retail-price" min="0" step="0.5" placeholder="360" />
+            </div>
+            <div class="form-group" style="margin-bottom: 0; display: flex; align-items: flex-end;">
+              <button type="submit" class="btn btn-primary btn-sm btn-full">+ Add Product</button>
+            </div>
+          </form>
+        </section>
+      </div>
+
+      <!-- Editable Product Price Table -->
+      <section class="form-card">
+        <div class="admin-toolbar">
+          <div class="admin-actions-row">
+            <input
+              type="search"
+              id="admin-search"
+              placeholder="Search products..."
+              style="height: 38px; padding: 0 0.85rem; border: 1px solid var(--border-strong); border-radius: 8px; min-width: 220px;"
+            />
+            <select
+              id="admin-category-filter"
+              style="height: 38px; padding: 0 0.85rem; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--bg-page);"
+            >
+              <option value="all">All Categories</option>
+              <option value="rice">1. Rice, Millets &amp; Grains</option>
+              <option value="pulses">2. Lentils, Pulses &amp; Flours</option>
+              <option value="spices">3. Spices, Herbs &amp; Seasonings</option>
+              <option value="oils">4. Cooking Oils &amp; Dairy</option>
+              <option value="pantry">5. Nuts, Sweeteners &amp; Pantry</option>
+            </select>
+            <select
+              id="admin-survey-filter"
+              style="height: 38px; padding: 0 0.85rem; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--bg-page);"
+            >
+              <option value="all">Survey: All</option>
+              <option value="on">On Survey Only</option>
+              <option value="off">Removed from Survey</option>
+            </select>
+          </div>
+          <div class="admin-actions-row">
+            <span id="admin-count-label" style="font-size: 0.86rem; color: var(--ink-muted); align-self: center;">104 products</span>
+            <button type="button" class="btn btn-secondary btn-sm" id="survey-add-all-btn">Add All to Survey</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="survey-remove-all-btn">Clear Survey</button>
+            <button type="button" class="btn btn-primary btn-sm" id="save-all-btn">Save All Changes</button>
+          </div>
+        </div>
+
+        <div class="admin-table-wrap">
+          <table class="admin-table" aria-label="Editable product price list">
+            <thead>
+              <tr>
+                <th style="width: 44px;">#</th>
+                <th style="min-width: 190px;">Product Name</th>
+                <th style="min-width: 170px;">Category</th>
+                <th style="min-width: 150px;">Mill / Source</th>
+                <th style="width: 115px;">Mill ₹/kg</th>
+                <th style="width: 115px;">Retail ₹/kg</th>
+                <th style="width: 95px;">Qty (4 ppl)</th>
+                <th style="width: 85px;">Step kg</th>
+                <th style="width: 130px; text-align: center;">Survey Form</th>
+                <th style="width: 70px;">Delete</th>
+              </tr>
+            </thead>
+            <tbody id="admin-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="admin-status-bar" id="admin-status-bar" hidden></div>
+      </section>
+
+      <!-- Master Purchase List (Aggregated from SQLite Database) -->
+      <section class="form-card" style="margin-top: 1.75rem;" id="master-list-section">
+        <div class="form-card__header form-card__header--wrap">
+          <div>
+            <h3>Master Purchase List (Community Database)</h3>
+            <p>Combined quantities across all submitted family survey forms—showing total stock to purchase from mills.</p>
+          </div>
+          <div class="admin-actions-row">
+            <label class="btn btn-secondary btn-sm" for="upload-response-json" style="cursor: pointer;">Upload Family Response (.json)</label>
+            <input type="file" id="upload-response-json" accept="application/json" hidden />
+            <button type="button" class="btn btn-secondary btn-sm" id="refresh-master-btn">Refresh Master List</button>
+            <button type="button" class="btn btn-primary btn-sm" id="download-master-csv-btn">Download Master CSV</button>
+          </div>
+        </div>
+
+        <div class="live-bar-summary" style="margin-bottom: 1rem; color: var(--ink-primary);">
+          <span>Families Submitted: <strong id="master-sub-count">0</strong></span>
+          <span>Products Requested: <strong id="master-prod-count">0</strong></span>
+          <span>Total Master Weight: <strong id="master-total-kg" class="mono">0 kg</strong></span>
+          <span>Est. Mill Cost: <strong id="master-mill-cost" class="mono">₹0</strong></span>
+        </div>
+
+        <div class="admin-table-wrap">
+          <table class="admin-table" aria-label="Master purchase quantity list">
+            <thead>
+              <tr>
+                <th style="width: 44px;">#</th>
+                <th>Product Name</th>
+                <th>Category</th>
+                <th style="text-align: right; width: 100px;">Families</th>
+                <th style="text-align: right; width: 170px;">Master Qty Needed</th>
+                <th style="text-align: right; width: 120px;">Mill ₹/kg</th>
+                <th style="text-align: right; width: 130px;">Est. Mill Cost</th>
+              </tr>
+            </thead>
+            <tbody id="master-tbody"></tbody>
+          </table>
+        </div>
+
+        <h4 style="margin-top: 1.5rem; margin-bottom: 0.75rem;">Submitted Family Survey Forms</h4>
+        <div class="admin-table-wrap">
+          <table class="admin-table" aria-label="Submitted family survey forms">
+            <thead>
+              <tr>
+                <th style="width: 56px;">ID</th>
+                <th>Family Name</th>
+                <th>Phone</th>
+                <th>Location</th>
+                <th>Current Grocer</th>
+                <th style="text-align: right;">Avg. Spend</th>
+                <th style="text-align: right;">Family Size</th>
+                <th style="text-align: right;">Total Qty</th>
+                <th style="width: 70px;">Remove</th>
+              </tr>
+            </thead>
+            <tbody id="submissions-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

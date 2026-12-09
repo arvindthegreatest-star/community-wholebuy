@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VGro — Community Monthly Requirement Survey</title>
+  <meta
+    name="description"
+    content="VGro Community Wholebuy Groceries — Share your family's monthly required quantity for each kitchen essential."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    .survey-shell {
+      padding: 2rem 0 4rem;
+    }
+    .survey-intro {
+      margin-bottom: 1.5rem;
+    }
+    .survey-intro h1 {
+      font-size: clamp(1.75rem, 3.2vw, 2.4rem);
+      margin-bottom: 0.5rem;
+    }
+    .survey-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+    }
+    .survey-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    .survey-table th,
+    .survey-table td {
+      padding: 0.65rem 0.85rem;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+    .survey-table th {
+      background: var(--bg-alt);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      font-weight: 700;
+    }
+    .survey-table th.num,
+    .survey-table td.num {
+      text-align: right;
+      font-family: var(--font-mono);
+    }
+    .survey-table tr.is-selected {
+      background: #f6faf7;
+    }
+    .survey-qty-input {
+      width: 105px;
+      height: 36px;
+      padding: 0 0.55rem;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-weight: 600;
+      text-align: right;
+      background: var(--bg-page);
+    }
+    .custom-products-box {
+      margin-top: 1.5rem;
+      padding: 1.15rem 1.25rem;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--bg-alt);
+    }
+    .custom-products-box__header {
+      margin-bottom: 0.85rem;
+    }
+    .custom-products-box__header h4 {
+      margin-bottom: 0.25rem;
+      font-size: 1.02rem;
+    }
+    .custom-products-box__header p {
+      font-size: 0.88rem;
+      color: var(--ink-secondary);
+      margin: 0;
+    }
+    .custom-add-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      align-items: flex-end;
+    }
+    .custom-add-row .form-group {
+      margin: 0;
+    }
+    .custom-add-row .custom-name-field {
+      flex: 1 1 240px;
+    }
+    .custom-add-row .custom-qty-field {
+      flex: 0 0 150px;
+    }
+    .custom-add-error {
+      margin-top: 0.5rem;
+      font-size: 0.84rem;
+      color: var(--danger);
+      font-weight: 600;
+    }
+    .custom-products-list {
+      margin-top: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header no-print">
+    <div class="container header-inner">
+      <a href="index.html" class="brand" aria-label="VGro Home">
+        <svg class="brand-mark" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <rect width="36" height="36" rx="10" fill="#2F5D46" />
+          <path d="M18 7V29M18 11C14 11 11.5 13.5 11.5 16.5C14.5 16.5 17 14 18 11ZM18 11C22 11 24.5 13.5 24.5 16.5C21.5 16.5 19 14 18 11ZM18 18C14 18 11.5 20.5 11.5 23.5C14.5 23.5 17 21 18 18ZM18 18C22 18 24.5 20.5 24.5 23.5C21.5 23.5 19 21 18 18Z" stroke="#FBF9F5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <div>
+          <span class="brand-name">VGro</span>
+          <span class="brand-tag">Community Wholebuy Groceries</span>
+        </div>
+      </a>
+
+      <nav class="main-nav" aria-label="Survey navigation">
+        <a href="index.html">Home</a>
+        <a href="survey.html" style="color: var(--sage); font-weight: 700;">Survey Form</a>
+        <a href="admin.html">Admin</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="#survey-summary" class="btn btn-primary btn-sm">
+          View Summary (<span id="top-selected-count">0</span>)
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="survey-shell">
+    <div class="container">
+      <div class="survey-intro no-print">
+        <span class="eyebrow">Community Awareness Drive · Requirement Survey</span>
+        <h1>Monthly Grocery Requirement Survey Form</h1>
+        <p style="color: var(--ink-primary); font-weight: 600; max-width: 68ch; margin-bottom: 0.5rem;">
+          Inflation biting into your finances? So it does in ours. Let's solve that problem by buying for ourselves at wholesale quantities and distributing it amongst ourselves!
+        </p>
+        <p style="color: var(--ink-secondary); max-width: 68ch;">
+          Fill in your family details and use <strong>− / +</strong> (50 g steps) or type your <strong>Monthly Required Quantity (kg)</strong>.
+          When done, click <strong>Send on WhatsApp</strong> to share your monthly requirement with the community pool.
+        </p>
+      </div>
+
+      <!-- Community Purchase & Wholesale Prices Explainer -->
+      <section class="form-card no-print" style="margin-bottom: 1.5rem; background: var(--bg-alt); border-left: 5px solid var(--sage);">
+        <h3 style="margin-bottom: 0.5rem;">How VGro Community Wholebuy Works</h3>
+        <p style="color: var(--ink-secondary); margin-bottom: 0.9rem;">
+          Instead of each family paying retail markups separately, <strong>VGro pools our neighborhood's monthly kitchen requirements</strong> into a single bulk purchase directly from grain, dal, oil, and spice mills.
+        </p>
+        <div class="steps-grid">
+          <div class="step-card" style="padding: 1rem;">
+            <span class="step-number">01 · Mill Prices</span>
+            <h4 style="margin-bottom: 0.35rem; font-size: 1rem;">Zero Retail Markup</h4>
+            <p style="font-size: 0.86rem;">Families pay the exact wholesale mill-gate rate—typically 25%–40% below supermarket prices.</p>
+          </div>
+          <div class="step-card" style="padding: 1rem;">
+            <span class="step-number">02 · Direct Sourcing</span>
+            <h4 style="margin-bottom: 0.35rem; font-size: 1rem;">Pooled Mill Orders</h4>
+            <p style="font-size: 0.86rem;">Combined neighborhood quantities meet wholesale sack minimums directly at paddy, dal, oil, and spice mills.</p>
+          </div>
+          <div class="step-card" style="padding: 1rem;">
+            <span class="step-number">03 · This Survey</span>
+            <h4 style="margin-bottom: 0.35rem; font-size: 1rem;">Plan Our Community Pool</h4>
+            <p style="font-size: 0.86rem;">Sharing your monthly quantities helps us size our bulk mill purchase—no payment or commitment required today.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Step 1: Family Details -->
+      <form id="survey-form" class="no-print" novalidate>
+        <div class="form-card">
+          <div class="form-card__header">
+            <div>
+              <h3>1. Family &amp; Contact Details</h3>
+              <p>Tell us who is submitting this monthly requirement.</p>
+            </div>
+            <span class="step-pill">Required</span>
+          </div>
+
+          <div class="customer-grid">
+            <div class="form-group">
+              <label for="s-name">Customer / Family Name *</label>
+              <input type="text" id="s-name" placeholder="e.g., Meera Sundaram" required />
+            </div>
+            <div class="form-group">
+              <label for="s-phone">Phone / WhatsApp Number *</label>
+              <input type="tel" id="s-phone" placeholder="e.g., +91 98400 12345" required />
+            </div>
+            <div class="form-group form-group--wide">
+              <label for="s-address">Street Address / House / Flat No. *</label>
+              <input type="text" id="s-address" placeholder="e.g., Flat 3B, 14 Oakwood Avenue" required />
+            </div>
+            <div class="form-group">
+              <label for="s-location">Location / Neighborhood / Pin *</label>
+              <input type="text" id="s-location" placeholder="e.g., Adyar, Chennai 600020" required />
+            </div>
+            <div class="form-group">
+              <label for="s-family-size">Number of People in Family *</label>
+              <input type="number" id="s-family-size" min="1" max="20" value="4" required />
+            </div>
+            <div class="form-group">
+              <label for="s-grocer">Current Grocer / Store</label>
+              <input type="text" id="s-grocer" placeholder="e.g., Local Kirana / Supermarket / Online" />
+            </div>
+            <div class="form-group">
+              <label for="s-expense">Avg. Monthly Ration Expenses (₹)</label>
+              <input type="number" id="s-expense" min="0" step="100" placeholder="e.g., 6000" />
+            </div>
+            <div class="form-group form-group--wide">
+              <label for="s-notes">Notes / Additional Items Requested (Optional)</label>
+              <input type="text" id="s-notes" placeholder="e.g., Need 2 kg of Arisi Thippili if available" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Product Table with Monthly Required Qty Column (No Prices) -->
+        <div class="form-card" style="margin-top: 1.5rem;">
+          <div class="form-card__header form-card__header--wrap">
+            <div>
+              <h3>2. Enter Monthly Required Quantity (kg)</h3>
+              <p>Grouped by category. Start from <code>0.05</code> (50 g) up to any kg quantity (<code>1</code>, <code>10</code>, <code>20</code> kg). Leave blank to skip.</p>
+            </div>
+            <div class="ration-quick-actions">
+              <button type="button" class="btn btn-secondary btn-sm" id="s-autofill-btn">
+                Auto-Fill for <span id="s-autofill-size">4</span> People
+              </button>
+              <button type="button" class="btn btn-ghost btn-sm" id="s-clear-btn">Clear</button>
+            </div>
+          </div>
+
+          <div class="checklist-toolbar">
+            <div class="category-tabs" id="s-category-tabs">
+              <button type="button" class="tab-btn is-active" data-category="all" id="s-tab-all">All</button>
+              <button type="button" class="tab-btn" data-category="rice">Rice &amp; Millets</button>
+              <button type="button" class="tab-btn" data-category="pulses">Pulses &amp; Flours</button>
+              <button type="button" class="tab-btn" data-category="spices">Spices &amp; Herbs</button>
+              <button type="button" class="tab-btn" data-category="oils">Oils &amp; Dairy</button>
+              <button type="button" class="tab-btn" data-category="pantry">Nuts &amp; Pantry</button>
+            </div>
+            <div class="search-box">
+              <input type="search" id="s-search" placeholder="Search product..." autocomplete="off" />
+            </div>
+          </div>
+
+          <div id="s-categories-container" class="ration-checklist"></div>
+
+          <div class="custom-products-box" id="s-custom-products-box">
+            <div class="custom-products-box__header">
+              <h4>+ Add New Products Not Listed Above</h4>
+              <p>Need an item that isn't in the list? Enter the product name and the monthly quantity (kg) you need.</p>
+            </div>
+            <div class="custom-add-row">
+              <div class="form-group custom-name-field">
+                <label for="s-custom-name">Product Name</label>
+                <input type="text" id="s-custom-name" placeholder="e.g., Cow Ghee, Palm Jaggery, Millets" autocomplete="off" />
+              </div>
+              <div class="form-group custom-qty-field">
+                <label for="s-custom-qty">Qty Needed (kg)</label>
+                <input type="number" id="s-custom-qty" min="0.05" step="0.05" placeholder="e.g., 1" />
+              </div>
+              <button type="button" class="btn btn-secondary" id="s-add-custom-btn">+ Add Product</button>
+            </div>
+            <div id="s-custom-error" class="custom-add-error" hidden></div>
+            <div id="s-custom-list" class="custom-products-list" hidden></div>
+          </div>
+
+          <div class="form-submit-bar">
+            <div class="live-bar-summary">
+              <span>Selected Items: <strong id="s-bar-count">0</strong></span>
+              <span>Total Weight: <strong id="s-bar-weight" class="mono">0 kg</strong></span>
+            </div>
+            <a href="#survey-summary" class="btn btn-primary">Review &amp; Send on WhatsApp ↓</a>
+          </div>
+        </div>
+      </form>
+
+      <!-- Step 3: Live Requirement Summary & WhatsApp Submission (No Prices) -->
+      <section id="survey-summary" style="margin-top: 2rem;">
+        <div class="section-header section-header--row no-print">
+          <div>
+            <span class="eyebrow">Step 3 · Review &amp; Send</span>
+            <h2>Your Monthly Requirement Summary</h2>
+          </div>
+          <div class="price-list-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="s-submit-db-btn">Submit Survey to Database</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="s-send-wa-btn">Send on WhatsApp</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="s-copy-wa-btn">Copy WhatsApp Msg</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="s-print-btn">Print / Save PDF</button>
+          </div>
+        </div>
+
+        <div class="pricelist-sheet">
+          <div class="pricelist-customer-banner">
+            <div>
+              <span class="pricelist-doc-label">VGRO REQUIREMENT SURVEY · FAMILY SUBMISSION</span>
+              <h3 id="s-pl-name">Guest Family (Enter your details above)</h3>
+              <p id="s-pl-meta">Address, Location &amp; Phone will appear here.</p>
+            </div>
+            <div class="pricelist-meta-badges">
+              <span class="meta-chip" id="s-pl-size">Family: 4 people</span>
+            </div>
+          </div>
+
+          <div id="s-pl-table-wrap" class="table-wrap" hidden>
+            <table class="pricelist-table">
+              <thead>
+                <tr>
+                  <th style="width: 48px;">#</th>
+                  <th>Product</th>
+                  <th>Category</th>
+                  <th class="num">Monthly Required Qty</th>
+                </tr>
+              </thead>
+              <tbody id="s-pl-tbody"></tbody>
+              <tfoot id="s-pl-tfoot"></tfoot>
+            </table>
+          </div>
+
+          <div id="s-pl-empty" class="pricelist-empty">
+            <p><strong>No quantities entered yet.</strong></p>
+            <p>Enter your Monthly Required Qty (kg) in the table above or click <strong>Auto-Fill</strong>.</p>
+          </div>
+
+          <div id="s-status-msg" class="order-confirmation" hidden></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/survey.js"></script>
+</body>
+</html>

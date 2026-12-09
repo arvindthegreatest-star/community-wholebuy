@@ -1,0 +1,695 @@
+(() => {
+  let products = [];
+  let whatsappPhone = (VGroStore.getSettings().whatsappPhone || "").replace(/\D/g, "");
+  let googleSheetWebhookUrl = (VGroStore.getSettings().googleSheetWebhookUrl || "").trim();
+  let activeCategory = "all";
+  let searchQuery = "";
+  const quantities = {};
+  const customProducts = [];
+
+  const els = {
+    tabAll: document.getElementById("s-tab-all"),
+    tabs: document.getElementById("s-category-tabs"),
+    search: document.getElementById("s-search"),
+    categoriesContainer: document.getElementById("s-categories-container"),
+    customName: document.getElementById("s-custom-name"),
+    customQty: document.getElementById("s-custom-qty"),
+    addCustomBtn: document.getElementById("s-add-custom-btn"),
+    customError: document.getElementById("s-custom-error"),
+    customList: document.getElementById("s-custom-list"),
+    autofillBtn: document.getElementById("s-autofill-btn"),
+    autofillSize: document.getElementById("s-autofill-size"),
+    clearBtn: document.getElementById("s-clear-btn"),
+    topCount: document.getElementById("top-selected-count"),
+    barCount: document.getElementById("s-bar-count"),
+    barWeight: document.getElementById("s-bar-weight"),
+    name: document.getElementById("s-name"),
+    phone: document.getElementById("s-phone"),
+    address: document.getElementById("s-address"),
+    location: document.getElementById("s-location"),
+    familySize: document.getElementById("s-family-size"),
+    grocer: document.getElementById("s-grocer"),
+    expense: document.getElementById("s-expense"),
+    notes: document.getElementById("s-notes"),
+    plName: document.getElementById("s-pl-name"),
+    plMeta: document.getElementById("s-pl-meta"),
+    plSize: document.getElementById("s-pl-size"),
+    plTableWrap: document.getElementById("s-pl-table-wrap"),
+    plTbody: document.getElementById("s-pl-tbody"),
+    plTfoot: document.getElementById("s-pl-tfoot"),
+    plEmpty: document.getElementById("s-pl-empty"),
+    submitDbBtn: document.getElementById("s-submit-db-btn"),
+    sendWaBtn: document.getElementById("s-send-wa-btn"),
+    copyWaBtn: document.getElementById("s-copy-wa-btn"),
+    printBtn: document.getElementById("s-print-btn"),
+    statusMsg: document.getElementById("s-status-msg")
+  };
+
+  function loadProducts() {
+    products = VGroStore.getCatalog().filter((p) => p.includeInSurvey !== false);
+    els.tabAll.textContent = `All (${products.length})`;
+  }
+
+  function formatWeight(kg) {
+    const r = Math.round(kg * 1000) / 1000;
+    if (r > 0 && r < 1) return `${Math.round(r * 1000)} g`;
+    return `${Number.isInteger(r) ? r : r.toFixed(2).replace(/\.?0+$/, "")} kg`;
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function makeCustomId(name) {
+    const slug = name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
+    return slug ? `custom-${slug}` : `custom-${Date.now()}`;
+  }
+
+  function getAllSelectedItems() {
+    const catalogSelected = products
+      .map((p) => {
+        const qty = Number(quantities[p.id] || 0);
+        return qty > 0 ? { p, qty } : null;
+      })
+      .filter(Boolean);
+
+    const customSelected = customProducts
+      .filter((cp) => Number(cp.qty) > 0)
+      .map((cp) => ({
+        p: {
+          id: cp.id,
+          name: cp.name,
+          category: "Custom / Requested",
+          isCustom: true
+        },
+        qty: Number(cp.qty)
+      }));
+
+    return [...catalogSelected, ...customSelected];
+  }
+
+  function renderCustomProducts() {
+    if (!els.customList) return;
+    if (customProducts.length === 0) {
+      els.customList.hidden = true;
+      els.customList.innerHTML = "";
+      return;
+    }
+
+    els.customList.hidden = false;
+    const rowsHtml = customProducts
+      .map((cp, idx) => {
+        const qty = Number(cp.qty || 0);
+        const safeName = escapeHtml(cp.name);
+        return `
+          <tr class="${qty > 0 ? "is-selected" : ""}">
+            <td class="mono" style="width: 48px;">${idx + 1}</td>
+            <td><strong>${safeName}</strong></td>
+            <td class="num" style="width: 340px;">
+              <div style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 0.4rem;">
+                <button type="button" class="qty-btn" data-custom-step="dec" data-id="${escapeHtml(cp.id)}" aria-label="Decrease 50g for ${safeName}">−</button>
+                <input
+                  type="number"
+                  class="survey-qty-input custom-qty-input"
+                  min="0"
+                  step="0.05"
+                  value="${qty}"
+                  placeholder="0"
+                  data-id="${escapeHtml(cp.id)}"
+                  aria-label="Monthly required quantity in kg for ${safeName}"
+                />
+                <button type="button" class="qty-btn" data-custom-step="inc" data-id="${escapeHtml(cp.id)}" aria-label="Increase 50g for ${safeName}">+</button>
+                <span class="qty-chosen-label" style="min-width: 58px; text-align: left; font-weight: 700; color: ${qty > 0 ? "var(--sage)" : "var(--ink-muted)"};">
+                  ${qty > 0 ? formatWeight(qty) : "—"}
+                </span>
+                <button type="button" class="btn btn-ghost btn-sm" data-remove-custom="${escapeHtml(cp.id)}" aria-label="Remove ${safeName}" style="padding: 0.25rem 0.5rem;">Remove</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      })
+      .join("");
+
+    els.customList.innerHTML = `
+      <div class="survey-table-wrap">
+        <table class="survey-table" aria-label="Added new products">
+          <thead>
+            <tr>
+              <th style="width: 48px;">#</th>
+              <th>Added Product</th>
+              <th class="num" style="width: 340px;">Monthly Required Qty (kg)</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  function addCustomProduct(silent = false) {
+    if (!els.customName || !els.customQty) return false;
+    const name = els.customName.value.trim();
+    const rawQty = parseFloat(els.customQty.value);
+    const qty = Number.isNaN(rawQty) || rawQty <= 0 ? 0 : Math.round(rawQty * 100) / 100;
+
+    if (!name || qty <= 0) {
+      if (!silent && els.customError) {
+        els.customError.hidden = false;
+        els.customError.textContent = !name
+          ? "Please enter a product name."
+          : "Please enter a quantity greater than 0 kg.";
+      }
+      return false;
+    }
+
+    if (els.customError) els.customError.hidden = true;
+
+    const id = makeCustomId(name);
+    const existing = customProducts.find(
+      (cp) => cp.id === id || cp.name.toLowerCase() === name.toLowerCase()
+    );
+    if (existing) {
+      existing.qty = Math.round((Number(existing.qty || 0) + qty) * 100) / 100;
+    } else {
+      customProducts.push({ id, name, qty });
+    }
+
+    els.customName.value = "";
+    els.customQty.value = "";
+    if (!silent) els.customName.focus();
+    renderCustomProducts();
+    renderSummary();
+    return true;
+  }
+
+  function commitPendingCustomProduct() {
+    if (!els.customName || !els.customQty) return;
+    const name = els.customName.value.trim();
+    const rawQty = parseFloat(els.customQty.value);
+    if (name && !Number.isNaN(rawQty) && rawQty > 0) {
+      addCustomProduct(true);
+    }
+  }
+
+  function getCustomer() {
+    return {
+      name: els.name.value.trim(),
+      phone: els.phone.value.trim(),
+      address: els.address.value.trim(),
+      location: els.location.value.trim(),
+      familySize: Math.max(1, Math.min(20, Number(els.familySize.value) || 4)),
+      currentGrocer: els.grocer ? els.grocer.value.trim() : "",
+      avgMonthlyExpense: els.expense ? Math.max(0, Number(els.expense.value) || 0) : 0,
+      notes: els.notes.value.trim()
+    };
+  }
+
+  function renderCustomerBanner() {
+    const c = getCustomer();
+    els.autofillSize.textContent = String(c.familySize);
+    els.plName.textContent = c.name || "Guest Family (Enter your details above)";
+    const parts = [
+      c.address,
+      c.location,
+      c.phone ? `Ph: ${c.phone}` : "",
+      c.currentGrocer ? `Current Grocer: ${c.currentGrocer}` : "",
+      c.avgMonthlyExpense > 0 ? `Avg. Monthly Spend: ₹${c.avgMonthlyExpense.toLocaleString("en-IN")}` : ""
+    ].filter(Boolean);
+    els.plMeta.textContent = parts.length ? parts.join(" · ") : "Address, Location & Phone will appear here.";
+    els.plSize.textContent = `Family: ${c.familySize} ${c.familySize === 1 ? "person" : "people"}`;
+  }
+
+  function renderSurveyTable() {
+    const q = searchQuery.trim().toLowerCase();
+    const categoriesToShow =
+      activeCategory === "all" ? Object.keys(CATEGORY_LABELS) : [activeCategory];
+
+    const blocksHtml = categoriesToShow
+      .map((catKey) => {
+        const list = products.filter((p) => {
+          const catOk = p.category === catKey;
+          const qOk = !q || p.name.toLowerCase().includes(q);
+          return catOk && qOk;
+        });
+
+        if (list.length === 0) return "";
+
+        const rowsHtml = list
+          .map((p, idx) => {
+            const qty = Number(quantities[p.id] || 0);
+            return `
+              <tr class="${qty > 0 ? "is-selected" : ""}">
+                <td class="mono" style="width: 48px;">${idx + 1}</td>
+                <td><strong>${p.name}</strong></td>
+                <td class="num" style="width: 310px;">
+                  <div style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 0.4rem;">
+                    <button type="button" class="qty-btn" data-step="dec" data-id="${p.id}" aria-label="Decrease 50g for ${p.name}">−</button>
+                    <input
+                      type="number"
+                      class="survey-qty-input"
+                      min="0"
+                      step="0.05"
+                      value="${qty}"
+                      placeholder="0"
+                      data-id="${p.id}"
+                      aria-label="Monthly required quantity in kg for ${p.name}"
+                    />
+                    <button type="button" class="qty-btn" data-step="inc" data-id="${p.id}" aria-label="Increase 50g for ${p.name}">+</button>
+                    <span class="qty-chosen-label" style="min-width: 58px; text-align: left; font-weight: 700; color: ${qty > 0 ? "var(--sage)" : "var(--ink-muted)"};">
+                      ${qty > 0 ? formatWeight(qty) : "—"}
+                    </span>
+                  </div>
+                </td>
+              </tr>
+            `;
+          })
+          .join("");
+
+        return `
+          <div class="ration-category-block">
+            <div class="ration-category-title">
+              <span>${CATEGORY_LABELS[catKey] || catKey}</span>
+              <span class="ration-category-count">${list.length} items</span>
+            </div>
+            <div class="survey-table-wrap" style="border: none; border-radius: 0;">
+              <table class="survey-table" aria-label="${CATEGORY_LABELS[catKey] || catKey}">
+                <thead>
+                  <tr>
+                    <th style="width: 48px;">#</th>
+                    <th>Product Name</th>
+                    <th class="num" style="width: 310px;">Monthly Required Qty (kg)</th>
+                  </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      })
+      .filter(Boolean)
+      .join("");
+
+    els.categoriesContainer.innerHTML =
+      blocksHtml || `<div class="empty-state"><p><strong>No products matched your search.</strong></p></div>`;
+  }
+
+  function renderSummary() {
+    const selected = getAllSelectedItems();
+
+    const totalWeight = selected.reduce((s, e) => s + e.qty, 0);
+
+    els.topCount.textContent = String(selected.length);
+    els.barCount.textContent = String(selected.length);
+    els.barWeight.textContent = formatWeight(totalWeight);
+
+    if (selected.length === 0) {
+      els.plTableWrap.hidden = true;
+      els.plEmpty.hidden = false;
+      if (els.submitDbBtn) els.submitDbBtn.disabled = true;
+      els.sendWaBtn.disabled = true;
+      els.copyWaBtn.disabled = true;
+      els.printBtn.disabled = true;
+      return;
+    }
+
+    els.plTableWrap.hidden = false;
+    els.plEmpty.hidden = true;
+    if (els.submitDbBtn) els.submitDbBtn.disabled = false;
+    els.sendWaBtn.disabled = false;
+    els.copyWaBtn.disabled = false;
+    els.printBtn.disabled = false;
+
+    els.plTbody.innerHTML = selected
+      .map(
+        (e, i) => `
+        <tr>
+          <td class="mono">${i + 1}</td>
+          <td><strong>${escapeHtml(e.p.name)}</strong></td>
+          <td style="color: var(--ink-muted); font-size: 0.82rem;">${escapeHtml(CATEGORY_LABELS[e.p.category] || e.p.category)}</td>
+          <td class="num"><strong>${formatWeight(e.qty)}</strong></td>
+        </tr>
+      `
+      )
+      .join("");
+
+    els.plTfoot.innerHTML = `
+      <tr>
+        <td colspan="3"><strong>TOTAL (${selected.length} products)</strong></td>
+        <td class="num" style="color: var(--sage); font-size: 1.05rem;">${formatWeight(totalWeight)}</td>
+      </tr>
+    `;
+  }
+
+  function buildWhatsAppText() {
+    commitPendingCustomProduct();
+    const c = getCustomer();
+    const selected = getAllSelectedItems();
+    if (selected.length === 0) return "";
+
+    let weight = 0;
+    const lines = selected.map((x, i) => {
+      weight += x.qty;
+      const tag = x.p.isCustom ? " _(New / Requested)_" : "";
+      return `${i + 1}. ${x.p.name}${tag} — *${formatWeight(x.qty)}*`;
+    });
+
+    const msg = [
+      `*VGRO MONTHLY REQUIREMENT SURVEY*`,
+      `--------------------------------`,
+      ``,
+      `*Family Details*`,
+      `• *Name:* ${c.name || "Not given"}`,
+      `• *Phone:* ${c.phone || "Not given"}`,
+      `• *Address:* ${c.address || "Not given"}`,
+      `• *Location:* ${c.location || "Not given"}`,
+      `• *Family Size:* ${c.familySize} ${c.familySize === 1 ? "person" : "people"}`,
+      c.currentGrocer ? `• *Current Grocer:* ${c.currentGrocer}` : null,
+      c.avgMonthlyExpense > 0 ? `• *Avg. Monthly Spend:* ₹${c.avgMonthlyExpense.toLocaleString("en-IN")}` : null,
+      ``,
+      `*Monthly Required Quantities*`,
+      ...lines,
+      ``,
+      `--------------------------------`,
+      `*Total Items:* ${selected.length}`,
+      `*Total Weight:* ${formatWeight(weight)}`,
+      c.notes ? `*Notes:* ${c.notes}` : null
+    ].filter((line) => line !== null);
+    return msg.join("\n");
+  }
+
+  async function sendToGoogleSheet(payload) {
+    if (!googleSheetWebhookUrl) return false;
+    try {
+      await fetch(googleSheetWebhookUrl, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function bindEvents() {
+    [els.name, els.phone, els.address, els.location, els.familySize, els.grocer, els.expense, els.notes].forEach((el) => {
+      if (el) el.addEventListener("input", renderCustomerBanner);
+    });
+
+    els.tabs.addEventListener("click", (e) => {
+      const btn = e.target.closest(".tab-btn");
+      if (!btn) return;
+      activeCategory = btn.dataset.category;
+      els.tabs.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("is-active", b === btn));
+      renderSurveyTable();
+    });
+
+    els.search.addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderSurveyTable();
+    });
+
+    els.categoriesContainer.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-step]");
+      if (!btn) return;
+      const id = btn.dataset.id;
+      const cur = Number(quantities[id] || 0);
+      const next = btn.dataset.step === "inc" ? cur + 0.05 : cur - 0.05;
+      const val = Math.max(0, Math.round(next * 100) / 100);
+      if (val <= 0) delete quantities[id];
+      else quantities[id] = val;
+
+      const tr = btn.closest("tr");
+      if (tr) {
+        tr.classList.toggle("is-selected", val > 0);
+        const input = tr.querySelector(".survey-qty-input");
+        if (input) input.value = val;
+        const label = tr.querySelector(".qty-chosen-label");
+        if (label) {
+          label.textContent = val > 0 ? formatWeight(val) : "—";
+          label.style.color = val > 0 ? "var(--sage)" : "var(--ink-muted)";
+        }
+      }
+      renderSummary();
+    });
+
+    els.categoriesContainer.addEventListener("input", (e) => {
+      const input = e.target.closest(".survey-qty-input");
+      if (!input) return;
+      const raw = parseFloat(input.value);
+      const val = Number.isNaN(raw) || raw <= 0 ? 0 : Math.round(raw * 100) / 100;
+      if (val <= 0) delete quantities[input.dataset.id];
+      else quantities[input.dataset.id] = val;
+
+      const tr = input.closest("tr");
+      if (tr) {
+        tr.classList.toggle("is-selected", val > 0);
+        const label = tr.querySelector(".qty-chosen-label");
+        if (label) {
+          label.textContent = val > 0 ? formatWeight(val) : "—";
+          label.style.color = val > 0 ? "var(--sage)" : "var(--ink-muted)";
+        }
+      }
+      renderSummary();
+    });
+
+    els.autofillBtn.addEventListener("click", () => {
+      const size = getCustomer().familySize;
+      const scale = size / 4;
+      products.forEach((p) => {
+        const val = Math.round((p.defaultQty4 * scale) / 0.05) * 0.05;
+        const clean = Math.round(val * 100) / 100;
+        if (clean >= 0.05) quantities[p.id] = clean;
+      });
+      renderSurveyTable();
+      renderSummary();
+    });
+
+    if (els.addCustomBtn) {
+      els.addCustomBtn.addEventListener("click", () => addCustomProduct(false));
+    }
+
+    [els.customName, els.customQty].forEach((input) => {
+      if (!input) return;
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          addCustomProduct(false);
+        }
+      });
+    });
+
+    if (els.customList) {
+      els.customList.addEventListener("click", (e) => {
+        const removeBtn = e.target.closest("button[data-remove-custom]");
+        if (removeBtn) {
+          const id = removeBtn.dataset.removeCustom;
+          const idx = customProducts.findIndex((cp) => cp.id === id);
+          if (idx !== -1) customProducts.splice(idx, 1);
+          renderCustomProducts();
+          renderSummary();
+          return;
+        }
+
+        const stepBtn = e.target.closest("button[data-custom-step]");
+        if (!stepBtn) return;
+        const id = stepBtn.dataset.id;
+        const item = customProducts.find((cp) => cp.id === id);
+        if (!item) return;
+        const cur = Number(item.qty || 0);
+        const next = stepBtn.dataset.customStep === "inc" ? cur + 0.05 : cur - 0.05;
+        const val = Math.max(0, Math.round(next * 100) / 100);
+        item.qty = val;
+
+        const tr = stepBtn.closest("tr");
+        if (tr) {
+          tr.classList.toggle("is-selected", val > 0);
+          const input = tr.querySelector(".custom-qty-input");
+          if (input) input.value = val;
+          const label = tr.querySelector(".qty-chosen-label");
+          if (label) {
+            label.textContent = val > 0 ? formatWeight(val) : "—";
+            label.style.color = val > 0 ? "var(--sage)" : "var(--ink-muted)";
+          }
+        }
+        renderSummary();
+      });
+
+      els.customList.addEventListener("input", (e) => {
+        const input = e.target.closest(".custom-qty-input");
+        if (!input) return;
+        const item = customProducts.find((cp) => cp.id === input.dataset.id);
+        if (!item) return;
+        const raw = parseFloat(input.value);
+        const val = Number.isNaN(raw) || raw <= 0 ? 0 : Math.round(raw * 100) / 100;
+        item.qty = val;
+
+        const tr = input.closest("tr");
+        if (tr) {
+          tr.classList.toggle("is-selected", val > 0);
+          const label = tr.querySelector(".qty-chosen-label");
+          if (label) {
+            label.textContent = val > 0 ? formatWeight(val) : "—";
+            label.style.color = val > 0 ? "var(--sage)" : "var(--ink-muted)";
+          }
+        }
+        renderSummary();
+      });
+    }
+
+    els.clearBtn.addEventListener("click", () => {
+      Object.keys(quantities).forEach((k) => delete quantities[k]);
+      customProducts.length = 0;
+      if (els.customName) els.customName.value = "";
+      if (els.customQty) els.customQty.value = "";
+      if (els.customError) els.customError.hidden = true;
+      els.statusMsg.hidden = true;
+      renderSurveyTable();
+      renderCustomProducts();
+      renderSummary();
+    });
+
+    if (els.submitDbBtn) {
+      els.submitDbBtn.addEventListener("click", async () => {
+        commitPendingCustomProduct();
+        const c = getCustomer();
+        if (!c.name || !c.phone || !c.address || !c.location) {
+          document.getElementById("survey-form").reportValidity();
+          els.name.scrollIntoView({ behavior: "smooth", block: "center" });
+          return;
+        }
+
+        const items = getAllSelectedItems().map((e) => ({
+          id: e.p.id,
+          name: e.p.name,
+          category: e.p.category,
+          qtyKg: e.qty
+        }));
+
+        if (items.length === 0) return;
+
+        els.submitDbBtn.disabled = true;
+        els.submitDbBtn.textContent = "Submitting...";
+        try {
+          const res = await fetch("/api/submissions", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ ...c, items })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || "Submission failed");
+
+          await sendToGoogleSheet({ ...c, items });
+          els.statusMsg.hidden = false;
+          els.statusMsg.innerHTML = `<strong>Saved to Master Purchase Database (Submission #${data.submissionId})${googleSheetWebhookUrl ? " &amp; Google Sheet" : ""}!</strong> All quantities from <strong>${c.name}</strong> have been added to the Master Qty List.`;
+        } catch (err) {
+          els.statusMsg.hidden = false;
+          els.statusMsg.innerHTML = `<span style="color: var(--danger);"><strong>Could not save:</strong> ${err.message}</span>`;
+        } finally {
+          els.submitDbBtn.disabled = false;
+          els.submitDbBtn.textContent = "Submit Survey to Database";
+        }
+      });
+    }
+
+    els.sendWaBtn.addEventListener("click", async () => {
+      const c = getCustomer();
+      const text = buildWhatsAppText();
+      if (!text) return;
+
+      // Auto-save to SQLite database & Google Sheet if family details are filled
+      if (c.name && c.phone && c.address && c.location) {
+        const items = getAllSelectedItems().map((e) => ({
+          id: e.p.id,
+          name: e.p.name,
+          category: e.p.category,
+          qtyKg: e.qty
+        }));
+        sendToGoogleSheet({ ...c, items });
+        try {
+          const res = await fetch("/api/submissions", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ ...c, items })
+          });
+          const data = await res.json();
+          if (res.ok) {
+            els.statusMsg.hidden = false;
+            els.statusMsg.innerHTML = `<strong>Saved (#${data.submissionId}) &amp; opening WhatsApp!</strong>`;
+          }
+        } catch {
+          // Proceed to WhatsApp even if offline
+        }
+      }
+
+      const waBase = whatsappPhone ? `https://wa.me/${whatsappPhone}` : "https://wa.me/";
+      window.open(`${waBase}?text=${encodeURIComponent(text)}`, "_blank");
+    });
+
+    els.copyWaBtn.addEventListener("click", async () => {
+      const text = buildWhatsAppText();
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        els.statusMsg.hidden = false;
+        els.statusMsg.innerHTML = `<strong>Copied!</strong> Paste this requirement message into WhatsApp.`;
+      } catch {
+        window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
+      }
+    });
+
+    els.printBtn.addEventListener("click", () => window.print());
+
+    window.addEventListener("storage", (e) => {
+      if (e.key === VGroStore.KEYS.CATALOG) {
+        loadProducts();
+        renderSurveyTable();
+        renderSummary();
+      }
+    });
+  }
+
+  async function loadProductsFromServer() {
+    try {
+      const res = await fetch("/api/catalog");
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data.settings) {
+        VGroStore.saveSettings(data.settings);
+        if (typeof data.settings.whatsappPhone === "string") {
+          whatsappPhone = data.settings.whatsappPhone.replace(/\D/g, "");
+        }
+        if (typeof data.settings.googleSheetWebhookUrl === "string") {
+          googleSheetWebhookUrl = data.settings.googleSheetWebhookUrl.trim();
+        }
+      }
+      if (Array.isArray(data.products) && data.products.length > 0) {
+        VGroStore.saveCatalog(data.products);
+        loadProducts();
+        renderSurveyTable();
+        renderSummary();
+      }
+    } catch {
+      // Fallback to localStorage/defaults
+    }
+  }
+
+  function init() {
+    loadProducts();
+    renderCustomerBanner();
+    renderSurveyTable();
+    renderSummary();
+    bindEvents();
+    loadProductsFromServer();
+  }
+
+  init();
+})();

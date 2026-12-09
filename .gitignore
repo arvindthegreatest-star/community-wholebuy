@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+vgro_survey.db
+.DS_Store

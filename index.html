@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VGro — Community Wholebuy Groceries</title>
+  <meta
+    name="description"
+    content="Supply all South Indian dry kitchen essentials to families on the network at direct mill prices with only a flat, transparent handling charge."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Top Announcement Strip -->
+  <div class="cycle-banner no-print" role="region" aria-label="Current wholebuy cycle">
+    <div class="container cycle-banner__inner">
+      <span class="cycle-pill">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        Cycle #14 Open
+      </span>
+      <p class="cycle-banner__text">
+        Direct mill dispatch closes in <strong id="countdown-text">3d 14h 22m</strong> · Flat handling fee: <strong>₹10/kg</strong> · Zero retail markup
+      </p>
+    </div>
+  </div>
+
+  <!-- Header & Navigation -->
+  <header class="site-header no-print">
+    <div class="container header-inner">
+      <a href="#top" class="brand" aria-label="VGro Home">
+        <svg class="brand-mark" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <rect width="36" height="36" rx="10" fill="#2F5D46" />
+          <path d="M18 7V29M18 11C14 11 11.5 13.5 11.5 16.5C14.5 16.5 17 14 18 11ZM18 11C22 11 24.5 13.5 24.5 16.5C21.5 16.5 19 14 18 11ZM18 18C14 18 11.5 20.5 11.5 23.5C14.5 23.5 17 21 18 18ZM18 18C22 18 24.5 20.5 24.5 23.5C21.5 23.5 19 21 18 18Z" stroke="#FBF9F5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <div>
+          <span class="brand-name">VGro</span>
+          <span class="brand-tag">Community Wholebuy Groceries</span>
+        </div>
+      </a>
+
+      <nav class="main-nav" aria-label="Primary navigation">
+        <a href="survey.html">Survey Form</a>
+        <a href="#ration-form-section">Monthly Ration Form</a>
+        <a href="#price-list-section">Basket Price List</a>
+        <a href="#ledger">Cost Ledger</a>
+        <a href="admin.html">Admin</a>
+      </nav>
+
+      <div class="header-actions">
+        <button
+          type="button"
+          class="basket-trigger"
+          id="open-basket-btn"
+          aria-controls="basket-drawer"
+          aria-expanded="false"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <path d="M16 10a4 4 0 0 1-8 0" />
+          </svg>
+          <span>Family Basket</span>
+          <span class="basket-badge" id="basket-count">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="hero no-print">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <div class="eyebrow">Neighborhood Pantry Co-op · South Indian Dry Staples</div>
+          <h1>Kitchen essentials at mill prices. Only a flat handling charge.</h1>
+          <p class="hero-lead">
+            Families on our network pool their monthly dry-staple rations to meet wholesale mill minimums.
+            Enter your household details, pick your monthly quantities, and get an instant, open-book price list
+            at mill-gate rates plus a flat <strong>₹10/kg</strong> handling charge.
+          </p>
+          <div class="hero-cta-row">
+            <a href="survey.html" class="btn btn-primary">Open Requirement Survey Form</a>
+            <a href="#price-list-section" class="btn btn-secondary">View Basket Price List</a>
+          </div>
+          <div class="hero-trust-row">
+            <span>✓ 104 mill-direct essentials</span>
+            <span>✓ 100% open-book mill invoices</span>
+            <span>✓ Flat ₹10/kg handling charge</span>
+          </div>
+        </div>
+
+        <aside class="pulse-card" aria-label="Live Cycle Statistics">
+          <div class="pulse-card__header">
+            <span class="pulse-card__title">Cycle #14 Live Pool</span>
+            <span class="pulse-card__status">Active</span>
+          </div>
+          <div class="pulse-stats">
+            <div class="pulse-stat">
+              <span class="pulse-stat__value" id="stat-families">142</span>
+              <span class="pulse-stat__label">Families Pooling</span>
+            </div>
+            <div class="pulse-stat">
+              <span class="pulse-stat__value" id="stat-volume">3,840 kg</span>
+              <span class="pulse-stat__label">Staples Pooled</span>
+            </div>
+            <div class="pulse-stat">
+              <span class="pulse-stat__value">41%</span>
+              <span class="pulse-stat__label">Avg. Savings vs. Retail</span>
+            </div>
+            <div class="pulse-stat">
+              <span class="pulse-stat__value">₹10/kg</span>
+              <span class="pulse-stat__label">Flat Handling Charge</span>
+            </div>
+          </div>
+          <div class="pulse-card__footer">
+            <div class="mill-batch-note">
+              <strong>Current Phase:</strong> Community Monthly Requirement Survey
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- How It Works -->
+    <section id="how-it-works" class="section section-alt no-print">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">Simple 3-Step Cycle</span>
+          <h2>How neighbors unlock mill-gate pricing</h2>
+          <p>By combining 140+ family pantries into a single bulk order every month, we buy directly from paddy, dal, flour, and spice mills.</p>
+        </div>
+        <div class="steps-grid">
+          <article class="step-card">
+            <span class="step-number">01</span>
+            <h3>Fill Your Monthly Ration Form</h3>
+            <p>
+              Enter your family details and household size, then select your monthly quantities across rice, millets, flours, dals, whole spices, and pantry staples—or auto-fill our recommended ration.
+            </p>
+          </article>
+          <article class="step-card">
+            <span class="step-number">02</span>
+            <h3>Review Your Basket Price List</h3>
+            <p>
+              See an instant, line-by-line price list on your screen showing exact mill-gate cost, the flat <strong>₹10/kg</strong> handling fee, and total savings compared to retail.
+            </p>
+          </article>
+          <article class="step-card">
+            <span class="step-number">03</span>
+            <h3>Weigh, Pack &amp; Hub Pickup</h3>
+            <p>
+              Bulk sacks are weighed into food-safe kraft bags by neighborhood stewards and dropped at your local street hub for weekend pickup.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Monthly Ration Order Form (Customer Info + Full South Indian Dry Staples List) -->
+    <section id="ration-form-section" class="section no-print">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">Step 1 &amp; 2 · Household Ration Sheet</span>
+          <h2>Monthly Family Ration Form</h2>
+          <p>Start with your household details, then set the monthly quantity (in kg) for each dry staple you need.</p>
+        </div>
+
+        <form id="monthly-ration-form" class="ration-form" novalidate>
+          <!-- Part A: Customer & Family Information -->
+          <div class="form-card">
+            <div class="form-card__header">
+              <div>
+                <h3>1. Customer &amp; Family Details</h3>
+                <p>Used for kraft bag labeling, hub sorting, and scaling your recommended monthly ration.</p>
+              </div>
+              <span class="step-pill">Required</span>
+            </div>
+
+            <div class="customer-grid">
+              <div class="form-group">
+                <label for="cust-name">Customer / Family Name *</label>
+                <input type="text" id="cust-name" name="name" placeholder="e.g., Meera Sundaram" required />
+              </div>
+              <div class="form-group">
+                <label for="cust-phone">Phone Number *</label>
+                <input type="tel" id="cust-phone" name="phone" placeholder="e.g., +91 98400 12345" required />
+              </div>
+              <div class="form-group form-group--wide">
+                <label for="cust-address">Street Address / House / Flat No. *</label>
+                <input type="text" id="cust-address" name="address" placeholder="e.g., Flat 3B, 14 Oakwood Avenue" required />
+              </div>
+              <div class="form-group">
+                <label for="cust-location">Location / Neighborhood / Pin *</label>
+                <input type="text" id="cust-location" name="location" placeholder="e.g., North Oakwood, 600020" required />
+              </div>
+              <div class="form-group">
+                <label for="cust-family-size">Number of People in Family *</label>
+                <input type="number" id="cust-family-size" name="familySize" min="1" max="20" value="4" required />
+              </div>
+              <div class="form-group">
+                <label for="cust-preference">Staple Preference</label>
+                <select id="cust-preference" name="preference">
+                  <option value="Raw Rice + Idli Rice">Raw Rice + Idli Rice (Standard)</option>
+                  <option value="Parboiled Rice Primary">Parboiled Rice Primary</option>
+                  <option value="Millet &amp; Whole-Grain Heavy">Millet &amp; Whole-Grain Heavy</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="cust-grocer">Current Grocer / Store</label>
+                <input type="text" id="cust-grocer" name="currentGrocer" placeholder="e.g., Local Kirana / Supermarket / Online" />
+              </div>
+              <div class="form-group">
+                <label for="cust-expense">Avg. Monthly Ration Expenses (₹)</label>
+                <input type="number" id="cust-expense" name="avgMonthlyExpense" min="0" step="100" placeholder="e.g., 6000" />
+              </div>
+              <div class="form-group form-group--wide">
+                <label for="cust-notes">Delivery / Packing Notes (Optional)</label>
+                <input type="text" id="cust-notes" name="notes" placeholder="e.g., Split Sona Masoori into two 5 kg bags; call on arrival" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Part B: Monthly Grocery List (All South Indian Dry Staples) -->
+          <div class="form-card" style="margin-top: 1.75rem;">
+            <div class="form-card__header form-card__header--wrap">
+              <div>
+                <h3>2. Monthly Dry Staples Checklist</h3>
+                <p>Adjust quantities in kg for each item you want in this month's pool. Leave at <code>0</code> to skip.</p>
+              </div>
+              <div class="ration-quick-actions">
+                <button type="button" class="btn btn-secondary btn-sm" id="autofill-ration-btn">
+                  Auto-Fill for <span id="autofill-size-label">4</span> People
+                </button>
+                <button type="button" class="btn btn-ghost btn-sm" id="clear-ration-btn">
+                  Clear Quantities
+                </button>
+              </div>
+            </div>
+
+            <div class="checklist-toolbar">
+              <div class="category-tabs" role="tablist" aria-label="Staple categories" id="category-tabs">
+                <button type="button" class="tab-btn is-active" data-category="all" role="tab" aria-selected="true" id="tab-all-btn">All (104)</button>
+                <button type="button" class="tab-btn" data-category="rice" role="tab" aria-selected="false">Rice &amp; Millets</button>
+                <button type="button" class="tab-btn" data-category="pulses" role="tab" aria-selected="false">Pulses &amp; Flours</button>
+                <button type="button" class="tab-btn" data-category="spices" role="tab" aria-selected="false">Spices &amp; Herbs</button>
+                <button type="button" class="tab-btn" data-category="oils" role="tab" aria-selected="false">Oils &amp; Dairy</button>
+                <button type="button" class="tab-btn" data-category="pantry" role="tab" aria-selected="false">Nuts &amp; Pantry</button>
+              </div>
+              <div class="search-box">
+                <label for="catalog-search" class="sr-only">Search staples</label>
+                <input
+                  type="search"
+                  id="catalog-search"
+                  placeholder="Filter staples (e.g., toor, idli, hing)..."
+                  autocomplete="off"
+                />
+              </div>
+            </div>
+
+            <div id="ration-checklist-container" class="ration-checklist"></div>
+
+            <div class="form-submit-bar">
+              <div class="live-bar-summary">
+                <span>Selected: <strong id="bar-item-count">0 items</strong></span>
+                <span>Weight: <strong id="bar-total-kg" class="mono">0 kg</strong></span>
+                <span>Basket Total: <strong id="bar-total-price" class="mono">₹0.00</strong></span>
+              </div>
+              <button type="submit" class="btn btn-primary" id="generate-pricelist-btn">
+                Generate Basket Price List ↓
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Live On-Screen Price List for the Entire Basket -->
+    <section id="price-list-section" class="section section-alt">
+      <div class="container">
+        <div class="section-header section-header--row no-print">
+          <div>
+            <span class="eyebrow">Live Itemized Quote</span>
+            <h2>Your Basket Price List</h2>
+            <p>Updates live with every staple and quantity you select above—showing mill cost + ₹10/kg handling.</p>
+          </div>
+          <div class="price-list-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="copy-whatsapp-btn">
+              Copy WhatsApp Msg
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="send-whatsapp-btn">
+              Send on WhatsApp
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="print-pricelist-btn">
+              Print / Save PDF
+            </button>
+            <button type="button" class="btn btn-primary btn-sm" id="confirm-inline-order-btn">
+              Confirm Monthly Order
+            </button>
+          </div>
+        </div>
+
+        <div class="pricelist-sheet" id="pricelist-sheet">
+          <!-- Customer Summary Header inside the Price List -->
+          <div class="pricelist-customer-banner" id="pricelist-customer-banner">
+            <div>
+              <span class="pricelist-doc-label">VGRO CYCLE #14 · FAMILY RATION PRICE LIST</span>
+              <h3 id="pl-cust-name">Guest Family (Enter your details above)</h3>
+              <p id="pl-cust-meta">Address, Location &amp; Phone will appear here once entered.</p>
+            </div>
+            <div class="pricelist-meta-badges">
+              <span class="meta-chip" id="pl-family-size">Family: 4 people</span>
+              <span class="meta-chip" id="pl-pref">Raw Rice + Idli Rice</span>
+            </div>
+          </div>
+
+          <div id="pricelist-notes-bar" class="pricelist-notes" hidden></div>
+
+          <!-- Responsive Table -->
+          <div class="table-wrap" id="pricelist-table-wrap">
+            <table class="pricelist-table" aria-label="Itemized basket price list">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Dry Staple &amp; Mill</th>
+                  <th class="num">Qty Required</th>
+                  <th class="num">Mill / kg</th>
+                  <th class="num">Mill Cost</th>
+                  <th class="num" id="pl-handling-th">Handling (₹10/kg)</th>
+                  <th class="num">Line Total</th>
+                  <th class="num">Retail Savings</th>
+                </tr>
+              </thead>
+              <tbody id="pricelist-tbody"></tbody>
+              <tfoot id="pricelist-tfoot"></tfoot>
+            </table>
+          </div>
+
+          <div id="pricelist-empty-state" class="pricelist-empty">
+            <p><strong>No staples selected yet.</strong></p>
+            <p>Select quantities in the <a href="#ration-form-section" style="color: var(--sage); text-decoration: underline;">Monthly Family Ration Form</a> above, or click <strong>Auto-Fill</strong> to load a complete South Indian family ration.</p>
+          </div>
+
+          <div class="order-confirmation" id="inline-order-confirmation" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Transparent Handling Charge Ledger & Savings Calculator -->
+    <section id="ledger" class="section no-print">
+      <div class="container ledger-layout">
+        <div class="ledger-panel">
+          <span class="eyebrow">Open-Book Accounting</span>
+          <h2>Where the ₹10/kg handling charge goes</h2>
+          <p class="ledger-intro">
+            We never mark up food. The flat <strong>₹10 per kg</strong> handling charge strictly covers the physical cost of moving bulk mill sacks into your kitchen.
+          </p>
+
+          <div class="ledger-rows">
+            <div class="ledger-row">
+              <div class="ledger-row__info">
+                <strong>Food-Grade Kraft Bags &amp; Batch Labels</strong>
+                <span>Moisture-lined 2 kg / 5 kg / 10 kg bags + mill lot stamps</span>
+              </div>
+              <span class="ledger-row__cost">₹3 / kg</span>
+            </div>
+            <div class="ledger-row">
+              <div class="ledger-row__info">
+                <strong>Mill-to-Neighborhood Freight</strong>
+                <span>Shared flatbed delivery from regional mills to sorting room</span>
+              </div>
+              <span class="ledger-row__cost">₹4 / kg</span>
+            </div>
+            <div class="ledger-row">
+              <div class="ledger-row__info">
+                <strong>Weighing, Sealing &amp; Hub Steward Stipend</strong>
+                <span>Calibrated scale packing &amp; local drop-hub coordination</span>
+              </div>
+              <span class="ledger-row__cost">₹3 / kg</span>
+            </div>
+            <div class="ledger-row ledger-row--total">
+              <div class="ledger-row__info">
+                <strong>VGro Profit / Retail Margin</strong>
+                <span>Community-owned non-profit cooperative rule</span>
+              </div>
+              <span class="ledger-row__cost">₹0 / kg</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="calculator-card">
+          <h3>Quick Family Savings Estimator</h3>
+          <p>Estimate how much your household saves each month by switching pantry staples to VGro.</p>
+
+          <div class="calc-control">
+            <div class="calc-label-row">
+              <label for="family-size-range">Household Size</label>
+              <strong id="family-size-display">4 people</strong>
+            </div>
+            <input type="range" id="family-size-range" min="1" max="8" value="4" />
+          </div>
+
+          <div class="calc-control">
+            <div class="calc-label-row">
+              <label for="monthly-kg-range">Monthly Dry Staples</label>
+              <strong id="monthly-kg-display">52 kg / month</strong>
+            </div>
+            <input type="range" id="monthly-kg-range" min="12" max="90" step="2" value="52" />
+          </div>
+
+          <div class="calc-results">
+            <div class="calc-result-row">
+              <span>Estimated Supermarket Cost</span>
+              <span class="mono strikethrough" id="calc-retail">₹7,696</span>
+            </div>
+            <div class="calc-result-row">
+              <span>Mill-Gate Staple Cost</span>
+              <span class="mono" id="calc-mill">₹4,940</span>
+            </div>
+            <div class="calc-result-row">
+              <span>Flat Handling Charge (₹10/kg)</span>
+              <span class="mono" id="calc-handling">₹520</span>
+            </div>
+            <div class="calc-result-row calc-result-row--highlight">
+              <div>
+                <strong>Your VGro Monthly Total</strong>
+                <small id="calc-annual-savings">Saves ~₹26,832 per year</small>
+              </div>
+              <strong class="mono calc-total" id="calc-total">₹5,460</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer no-print">
+    <div class="container footer-inner">
+      <div>
+        <strong>VGro — Community Wholebuy Groceries</strong>
+        <p>Direct mill prices + ₹10/kg flat handling charge. Operated by neighborhood families.</p>
+      </div>
+      <div class="footer-links">
+        <a href="#ration-form-section">Monthly Ration Form</a>
+        <a href="#price-list-section">Basket Price List</a>
+        <a href="#ledger">Cost Ledger</a>
+        <a href="admin.html">Admin (Update Prices)</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Slide-over Family Basket Drawer -->
+  <div class="drawer-backdrop no-print" id="basket-backdrop" hidden></div>
+  <aside
+    class="basket-drawer no-print"
+    id="basket-drawer"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="basket-title"
+    hidden
+  >
+    <div class="basket-drawer__header">
+      <div>
+        <h2 id="basket-title">Family Basket</h2>
+        <p class="basket-subtitle">Cycle #14 · Direct Mill + Handling</p>
+      </div>
+      <button type="button" class="icon-btn" id="close-basket-btn" aria-label="Close Family Basket">
+        ✕
+      </button>
+    </div>
+
+    <div class="basket-drawer__body" id="basket-items"></div>
+
+    <div class="basket-drawer__footer" id="basket-footer">
+      <div class="receipt-summary">
+        <div class="receipt-row">
+          <span>Total Weight</span>
+          <span class="mono" id="receipt-weight">0 kg</span>
+        </div>
+        <div class="receipt-row">
+          <span>Mill-Gate Subtotal</span>
+          <span class="mono" id="receipt-mill">₹0.00</span>
+        </div>
+        <div class="receipt-row">
+          <span>Handling Charge (₹10/kg)</span>
+          <span class="mono" id="receipt-handling">₹0.00</span>
+        </div>
+        <div class="receipt-row receipt-row--savings">
+          <span>Estimated Savings vs. Retail</span>
+          <span class="mono" id="receipt-savings">₹0.00</span>
+        </div>
+        <div class="receipt-row receipt-row--total">
+          <span>Total Due at Pickup</span>
+          <strong class="mono" id="receipt-total">₹0.00</strong>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-primary btn-full" id="confirm-order-btn">
+        Reserve in Cycle #14 Pool
+      </button>
+      <div class="order-confirmation" id="order-confirmation" hidden></div>
+    </div>
+  </aside>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
