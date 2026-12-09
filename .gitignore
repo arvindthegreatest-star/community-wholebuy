@@ -1,4 +1,5 @@
 __pycache__/
 *.pyc
+*.zip
 vgro_survey.db
 .DS_Store

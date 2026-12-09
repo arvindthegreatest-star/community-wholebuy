@@ -1,0 +1,2831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VGro — Community Monthly Requirement Survey</title>
+  <meta
+    name="description"
+    content="VGro Community Wholebuy Groceries — Share your family's monthly required quantity for each kitchen essential."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+:root {
+  --bg-page: #fbf9f5;
+  --bg-alt: #f3efe6;
+  --bg-card: #ffffff;
+  --ink-primary: #1c231f;
+  --ink-secondary: #4e5952;
+  --ink-muted: #768079;
+  --sage: #2f5d46;
+  --sage-dark: #224534;
+  --sage-soft: #e6efe9;
+  --ochre: #c5832b;
+  --ochre-soft: #faf1e2;
+  --border: #e4dfd5;
+  --border-strong: #cfc7b8;
+  --danger: #b84237;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --shadow-sm: 0 2px 8px rgba(28, 35, 31, 0.05);
+  --shadow-md: 0 10px 30px rgba(28, 35, 31, 0.08);
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--ink-primary);
+  background-color: var(--bg-page);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  line-height: 1.18;
+  margin: 0 0 0.75rem;
+  letter-spacing: -0.01em;
+}
+
+p {
+  margin: 0 0 1rem;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+.strikethrough {
+  text-decoration: line-through;
+  color: var(--ink-muted);
+}
+
+.container {
+  width: min(1160px, 92vw);
+  margin: 0 auto;
+}
+
+/* Top Announcement Banner */
+.cycle-banner {
+  background: var(--ink-primary);
+  color: #f6f3ec;
+  font-size: 0.85rem;
+  padding: 0.55rem 0;
+}
+
+.cycle-banner__inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  text-align: center;
+}
+
+.cycle-banner__text {
+  margin: 0;
+}
+
+.cycle-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: rgba(255, 255, 255, 0.12);
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+}
+
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #6ee7a8;
+  box-shadow: 0 0 0 3px rgba(110, 231, 168, 0.25);
+}
+
+/* Header */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(251, 249, 245, 0.94);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 0.9rem 0;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.brand-mark {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+}
+
+.brand-name {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.2rem;
+  line-height: 1.1;
+}
+
+.brand-tag {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.main-nav {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--ink-secondary);
+}
+
+.main-nav a:hover {
+  color: var(--sage);
+}
+
+.basket-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  background: var(--sage);
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  padding: 0.55rem 1rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background 0.18s ease, transform 0.12s ease;
+}
+
+.basket-trigger:hover {
+  background: var(--sage-dark);
+}
+
+.basket-trigger:active {
+  transform: scale(0.98);
+}
+
+.basket-badge {
+  background: var(--ochre);
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  min-width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0.4rem;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.8rem 1.4rem;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.18s ease;
+}
+
+.btn-primary {
+  background: var(--sage);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: var(--sage-dark);
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--ink-primary);
+  border-color: var(--border-strong);
+}
+
+.btn-secondary:hover {
+  background: var(--bg-alt);
+}
+
+.btn-full {
+  width: 100%;
+}
+
+/* Hero */
+.hero {
+  padding: 4.5rem 0 4rem;
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 0.9fr;
+  gap: 3rem;
+  align-items: center;
+}
+
+.eyebrow {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--sage);
+  background: var(--sage-soft);
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  margin-bottom: 1rem;
+}
+
+.hero h1 {
+  font-size: clamp(2.1rem, 4vw, 3.25rem);
+  color: var(--ink-primary);
+  margin-bottom: 1.1rem;
+}
+
+.hero-lead {
+  font-size: 1.08rem;
+  color: var(--ink-secondary);
+  max-width: 58ch;
+  margin-bottom: 1.75rem;
+}
+
+.hero-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  margin-bottom: 1.5rem;
+}
+
+.hero-trust-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.2rem;
+  font-size: 0.86rem;
+  color: var(--ink-secondary);
+  font-weight: 500;
+}
+
+/* Pulse Card */
+.pulse-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.6rem;
+  box-shadow: var(--shadow-md);
+}
+
+.pulse-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 1.2rem;
+}
+
+.pulse-card__title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+
+.pulse-card__status {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--sage);
+  background: var(--sage-soft);
+  padding: 0.22rem 0.6rem;
+  border-radius: 999px;
+}
+
+.pulse-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.pulse-stat {
+  background: var(--bg-page);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.95rem;
+}
+
+.pulse-stat__value {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.pulse-stat__label {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  margin-top: 0.2rem;
+}
+
+.pulse-card__footer {
+  margin-top: 1.2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.mill-batch-note {
+  font-size: 0.85rem;
+  color: var(--ink-secondary);
+}
+
+/* Sections */
+.section {
+  padding: 4.5rem 0;
+}
+
+.section-alt {
+  background: var(--bg-alt);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.section-header {
+  max-width: 64ch;
+  margin-bottom: 2.2rem;
+}
+
+.section-header--row {
+  max-width: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+
+.section-header h2 {
+  font-size: clamp(1.7rem, 3vw, 2.3rem);
+}
+
+.section-header p {
+  color: var(--ink-secondary);
+  margin-bottom: 0;
+}
+
+/* Steps */
+.steps-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+
+.step-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1.6rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.step-number {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ochre);
+  background: var(--ochre-soft);
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
+  margin-bottom: 0.9rem;
+}
+
+.step-card h3 {
+  font-size: 1.2rem;
+}
+
+.step-card p {
+  color: var(--ink-secondary);
+  font-size: 0.95rem;
+  margin-bottom: 0;
+}
+
+/* Catalog Controls */
+.catalog-controls {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.search-box input,
+.sort-box select {
+  height: 42px;
+  padding: 0 0.9rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  color: var(--ink-primary);
+  font-size: 0.92rem;
+}
+
+.search-box input {
+  width: 240px;
+}
+
+.category-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-bottom: 1.8rem;
+}
+
+.tab-btn {
+  border: 1px solid var(--border-strong);
+  background: var(--bg-card);
+  color: var(--ink-secondary);
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.tab-btn:hover {
+  border-color: var(--sage);
+  color: var(--sage);
+}
+
+.tab-btn.is-active {
+  background: var(--sage);
+  border-color: var(--sage);
+  color: #fff;
+}
+
+/* Catalog Grid & Product Cards */
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.4rem;
+}
+
+.product-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1.35rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.product-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.product-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.product-origin {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--sage);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.savings-pill {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: var(--ochre-soft);
+  color: #8f5b14;
+  padding: 0.22rem 0.55rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.product-title {
+  font-family: var(--font-display);
+  font-size: 1.18rem;
+  margin: 0.35rem 0 0.2rem;
+}
+
+.product-pack {
+  font-size: 0.86rem;
+  color: var(--ink-muted);
+  margin: 0;
+}
+
+/* Pool Progress */
+.pool-progress {
+  margin-top: 0.75rem;
+}
+
+.pool-progress__meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  color: var(--ink-secondary);
+  margin-bottom: 0.35rem;
+}
+
+.progress-track {
+  height: 7px;
+  background: var(--bg-alt);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--sage);
+  border-radius: 999px;
+}
+
+/* Price Breakdown Box */
+.price-breakdown {
+  background: var(--bg-page);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem 0.85rem;
+  font-size: 0.83rem;
+}
+
+.price-line {
+  display: flex;
+  justify-content: space-between;
+  color: var(--ink-secondary);
+  padding: 0.15rem 0;
+}
+
+.price-line--total {
+  margin-top: 0.35rem;
+  padding-top: 0.4rem;
+  border-top: 1px dashed var(--border-strong);
+  color: var(--ink-primary);
+  font-weight: 700;
+  font-size: 0.94rem;
+}
+
+.product-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.qty-stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+}
+
+.qty-stepper button {
+  background: none;
+  border: none;
+  width: 32px;
+  height: 36px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--ink-primary);
+}
+
+.qty-stepper span {
+  min-width: 24px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.add-btn {
+  flex: 1;
+  height: 38px;
+  background: var(--sage);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.add-btn:hover {
+  background: var(--sage-dark);
+}
+
+.empty-state {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 3rem 1rem;
+  background: var(--bg-card);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  color: var(--ink-secondary);
+}
+
+/* Ledger & Calculator */
+.ledger-layout {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 2.5rem;
+  align-items: start;
+}
+
+.ledger-intro {
+  color: var(--ink-secondary);
+  margin-bottom: 1.5rem;
+}
+
+.ledger-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.ledger-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 1rem 1.15rem;
+}
+
+.ledger-row__info strong {
+  display: block;
+  font-size: 0.96rem;
+}
+
+.ledger-row__info span {
+  font-size: 0.83rem;
+  color: var(--ink-muted);
+}
+
+.ledger-row__cost {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 0.98rem;
+  white-space: nowrap;
+}
+
+.ledger-row--total {
+  background: var(--sage-soft);
+  border-color: #b7d2c2;
+}
+
+.calculator-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.75rem;
+  box-shadow: var(--shadow-md);
+}
+
+.calculator-card h3 {
+  font-size: 1.35rem;
+}
+
+.calculator-card > p {
+  color: var(--ink-secondary);
+  font-size: 0.92rem;
+  margin-bottom: 1.4rem;
+}
+
+.calc-control {
+  margin-bottom: 1.25rem;
+}
+
+.calc-label-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+  margin-bottom: 0.45rem;
+}
+
+.calc-control input[type="range"] {
+  width: 100%;
+  accent-color: var(--sage);
+}
+
+.calc-results {
+  background: var(--bg-page);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.15rem;
+}
+
+.calc-result-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.4rem 0;
+  font-size: 0.9rem;
+  color: var(--ink-secondary);
+}
+
+.calc-result-row--highlight {
+  margin-top: 0.55rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border-strong);
+  color: var(--ink-primary);
+}
+
+.calc-result-row--highlight small {
+  display: block;
+  color: var(--sage);
+  font-weight: 600;
+}
+
+.calc-total {
+  font-size: 1.35rem;
+  color: var(--sage);
+}
+
+/* Drop Hubs */
+.hubs-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.4rem;
+}
+
+.hub-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.hub-badge {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--sage);
+  background: var(--sage-soft);
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  margin-bottom: 0.75rem;
+}
+
+.hub-card h3 {
+  font-size: 1.2rem;
+}
+
+.hub-meta {
+  list-style: none;
+  padding: 0;
+  margin: 0.9rem 0 0;
+  font-size: 0.88rem;
+  color: var(--ink-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+/* Join Section */
+.join-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2.5rem;
+  align-items: center;
+}
+
+.join-perks {
+  padding-left: 1.2rem;
+  color: var(--ink-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.join-form {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.75rem;
+  box-shadow: var(--shadow-md);
+}
+
+.form-group {
+  margin-bottom: 1rem;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.85rem;
+}
+
+.form-group label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+}
+
+.form-group input,
+.form-group select {
+  width: 100%;
+  height: 42px;
+  padding: 0 0.85rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  font-size: 0.93rem;
+  background: var(--bg-page);
+}
+
+.form-feedback {
+  margin-top: 0.85rem;
+  font-size: 0.88rem;
+  color: var(--sage);
+  font-weight: 600;
+}
+
+/* Footer */
+.site-footer {
+  background: var(--ink-primary);
+  color: #e6e2d8;
+  padding: 2.5rem 0;
+}
+
+.footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+
+.footer-inner p {
+  color: #b4b9b4;
+  font-size: 0.88rem;
+  margin: 0.35rem 0 0;
+}
+
+.footer-links {
+  display: flex;
+  gap: 1.4rem;
+  font-size: 0.9rem;
+}
+
+.footer-links a:hover {
+  color: #fff;
+}
+
+/* Basket Drawer */
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(28, 35, 31, 0.45);
+  z-index: 60;
+}
+
+.basket-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(440px, 100vw);
+  background: var(--bg-page);
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  box-shadow: -8px 0 32px rgba(0, 0, 0, 0.16);
+}
+
+.basket-drawer[hidden],
+.drawer-backdrop[hidden] {
+  display: none;
+}
+
+.basket-drawer__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem 1.4rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-card);
+}
+
+.basket-drawer__header h2 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+
+.basket-subtitle {
+  margin: 0.15rem 0 0;
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+}
+
+.icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-page);
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+.basket-drawer__body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.2rem 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.basket-empty {
+  text-align: center;
+  padding: 2.5rem 1rem;
+  color: var(--ink-muted);
+}
+
+.basket-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.9rem;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.basket-item__title {
+  font-weight: 700;
+  font-size: 0.94rem;
+}
+
+.basket-item__meta {
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  margin-top: 0.15rem;
+}
+
+.basket-item__controls {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.basket-item__controls button {
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-page);
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.basket-item__remove {
+  color: var(--danger);
+  border-color: transparent !important;
+  background: transparent !important;
+}
+
+.basket-drawer__footer {
+  padding: 1.2rem 1.4rem;
+  background: var(--bg-card);
+  border-top: 1px solid var(--border);
+}
+
+.basket-hub-select {
+  margin-bottom: 0.9rem;
+}
+
+.basket-hub-select label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+}
+
+.basket-hub-select select {
+  width: 100%;
+  height: 38px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 0 0.7rem;
+  background: var(--bg-page);
+}
+
+.receipt-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 1rem;
+  font-size: 0.88rem;
+}
+
+.receipt-row {
+  display: flex;
+  justify-content: space-between;
+  color: var(--ink-secondary);
+}
+
+.receipt-row--savings {
+  color: var(--sage);
+  font-weight: 600;
+}
+
+.receipt-row--total {
+  margin-top: 0.35rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border-strong);
+  color: var(--ink-primary);
+  font-size: 1rem;
+}
+
+.order-confirmation {
+  margin-top: 0.85rem;
+  padding: 0.85rem;
+  background: var(--sage-soft);
+  border: 1px solid #b7d2c2;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  color: var(--sage-dark);
+}
+
+/* Responsive */
+@media (max-width: 960px) {
+  .hero-grid,
+  .ledger-layout,
+  .join-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .catalog-grid,
+  .steps-grid,
+  .hubs-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .main-nav {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .catalog-grid,
+  .steps-grid,
+  .hubs-grid,
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .search-box input {
+    width: 100%;
+  }
+
+  .hero {
+    padding: 3rem 0;
+  }
+}
+
+
+/* =========================================================
+   Monthly Ration Form & On-Screen Basket Price List
+   ========================================================= */
+
+.btn-sm {
+  padding: 0.55rem 0.95rem;
+  font-size: 0.85rem;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--ink-secondary);
+  border-color: transparent;
+}
+
+.btn-ghost:hover {
+  background: var(--bg-alt);
+  color: var(--ink-primary);
+}
+
+.form-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.75rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.form-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1.15rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.form-card__header--wrap {
+  flex-wrap: wrap;
+}
+
+.form-card__header h3 {
+  font-size: 1.3rem;
+  margin-bottom: 0.25rem;
+}
+
+.form-card__header p {
+  color: var(--ink-secondary);
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.step-pill {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--sage);
+  background: var(--sage-soft);
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+}
+
+.customer-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem 1.25rem;
+}
+
+.form-group--wide {
+  grid-column: 1 / -1;
+}
+
+.ration-quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.checklist-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.checklist-toolbar .category-tabs {
+  margin-bottom: 0;
+}
+
+.ration-checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.ration-category-block {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--bg-page);
+}
+
+.ration-category-title {
+  background: var(--bg-alt);
+  padding: 0.75rem 1.1rem;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.ration-category-count {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+
+.ration-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.ration-row {
+  display: grid;
+  grid-template-columns: 1.6fr 0.9fr 1fr 0.85fr;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.85rem 1.1rem;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  transition: background 0.14s ease;
+}
+
+.ration-row:last-child {
+  border-bottom: none;
+}
+
+.ration-row.is-selected {
+  background: #f6faf7;
+}
+
+.ration-row__name {
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--ink-primary);
+}
+
+.ration-row__meta {
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  margin-top: 0.15rem;
+}
+
+.ration-row__pricing {
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
+}
+
+.ration-row__pricing strong {
+  color: var(--ink-primary);
+  font-family: var(--font-mono);
+}
+
+.ration-row__qty {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.qty-btn {
+  width: 32px;
+  height: 34px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-page);
+  border-radius: 6px;
+  font-weight: 700;
+  cursor: pointer;
+  color: var(--ink-primary);
+}
+
+.qty-btn:hover {
+  border-color: var(--sage);
+  color: var(--sage);
+}
+
+.qty-input {
+  width: 68px;
+  height: 34px;
+  text-align: center;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  font-weight: 600;
+  background: var(--bg-card);
+}
+
+.qty-unit {
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+
+.ration-row__subtotal {
+  text-align: right;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 0.94rem;
+  color: var(--sage);
+}
+
+.ration-row__subtotal small {
+  display: block;
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
+.form-submit-bar {
+  position: sticky;
+  bottom: 12px;
+  margin-top: 1.5rem;
+  background: var(--ink-primary);
+  color: #fff;
+  padding: 1rem 1.35rem;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  box-shadow: var(--shadow-md);
+  z-index: 20;
+}
+
+.live-bar-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.4rem;
+  font-size: 0.92rem;
+}
+
+/* On-Screen Price List Sheet */
+.price-list-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.pricelist-sheet {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.75rem;
+  box-shadow: var(--shadow-md);
+}
+
+.pricelist-customer-banner {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1.2rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 1.25rem;
+}
+
+.pricelist-doc-label {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--sage);
+  margin-bottom: 0.35rem;
+}
+
+.pricelist-customer-banner h3 {
+  font-size: 1.45rem;
+  margin-bottom: 0.25rem;
+}
+
+.pricelist-customer-banner p {
+  color: var(--ink-secondary);
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.pricelist-meta-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.meta-chip {
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  color: var(--ink-primary);
+}
+
+.pricelist-notes {
+  background: var(--ochre-soft);
+  border: 1px solid #ecd6b2;
+  color: #6b420c;
+  padding: 0.65rem 0.95rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.86rem;
+  margin-bottom: 1.2rem;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.pricelist-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.89rem;
+}
+
+.pricelist-table th,
+.pricelist-table td {
+  padding: 0.75rem 0.65rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+.pricelist-table th {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+  background: var(--bg-page);
+  font-weight: 700;
+}
+
+.pricelist-table th.num,
+.pricelist-table td.num {
+  text-align: right;
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+
+.pricelist-table tbody tr:hover {
+  background: #faf8f3;
+}
+
+.pricelist-table tfoot td {
+  background: var(--bg-alt);
+  font-weight: 700;
+  border-top: 2px solid var(--border-strong);
+  border-bottom: none;
+  padding: 0.9rem 0.65rem;
+}
+
+.pricelist-empty {
+  text-align: center;
+  padding: 2.5rem 1rem;
+  color: var(--ink-secondary);
+}
+
+@media (max-width: 860px) {
+  .ration-row {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.65rem;
+  }
+
+  .ration-row__subtotal {
+    text-align: left;
+  }
+}
+
+@media (max-width: 640px) {
+  .customer-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ration-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #fff;
+  }
+
+  .section-alt {
+    background: #fff;
+    border: none;
+    padding: 0;
+  }
+
+  .pricelist-sheet {
+    box-shadow: none;
+    border: none;
+    padding: 0;
+  }
+}
+
+  </style>
+  <style>
+    .survey-shell {
+      padding: 2rem 0 4rem;
+    }
+    .survey-intro {
+      margin-bottom: 1.5rem;
+    }
+    .survey-intro h1 {
+      font-size: clamp(1.75rem, 3.2vw, 2.4rem);
+      margin-bottom: 0.5rem;
+    }
+    .survey-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+    }
+    .survey-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    .survey-table th,
+    .survey-table td {
+      padding: 0.65rem 0.85rem;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+    .survey-table th {
+      background: var(--bg-alt);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      font-weight: 700;
+    }
+    .survey-table th.num,
+    .survey-table td.num {
+      text-align: right;
+      font-family: var(--font-mono);
+    }
+    .survey-table tr.is-selected {
+      background: #f6faf7;
+    }
+    .survey-qty-input {
+      width: 105px;
+      height: 36px;
+      padding: 0 0.55rem;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-weight: 600;
+      text-align: right;
+      background: var(--bg-page);
+    }
+    .custom-products-box {
+      margin-top: 1.5rem;
+      padding: 1.15rem 1.25rem;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--bg-alt);
+    }
+    .custom-products-box__header {
+      margin-bottom: 0.85rem;
+    }
+    .custom-products-box__header h4 {
+      margin-bottom: 0.25rem;
+      font-size: 1.02rem;
+    }
+    .custom-products-box__header p {
+      font-size: 0.88rem;
+      color: var(--ink-secondary);
+      margin: 0;
+    }
+    .custom-add-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      align-items: flex-end;
+    }
+    .custom-add-row .form-group {
+      margin: 0;
+    }
+    .custom-add-row .custom-name-field {
+      flex: 1 1 240px;
+    }
+    .custom-add-row .custom-qty-field {
+      flex: 0 0 150px;
+    }
+    .custom-add-error {
+      margin-top: 0.5rem;
+      font-size: 0.84rem;
+      color: var(--danger);
+      font-weight: 600;
+    }
+    .custom-products-list {
+      margin-top: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header no-print">
+    <div class="container header-inner">
+      <a href="index.html" class="brand" aria-label="VGro Home">
+        <svg class="brand-mark" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <rect width="36" height="36" rx="10" fill="#2F5D46" />
+          <path d="M18 7V29M18 11C14 11 11.5 13.5 11.5 16.5C14.5 16.5 17 14 18 11ZM18 11C22 11 24.5 13.5 24.5 16.5C21.5 16.5 19 14 18 11ZM18 18C14 18 11.5 20.5 11.5 23.5C14.5 23.5 17 21 18 18ZM18 18C22 18 24.5 20.5 24.5 23.5C21.5 23.5 19 21 18 18Z" stroke="#FBF9F5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <div>
+          <span class="brand-name">VGro</span>
+          <span class="brand-tag">Community Wholebuy Groceries</span>
+        </div>
+      </a>
+
+      <nav class="main-nav" aria-label="Survey navigation">
+        <a href="index.html">Home</a>
+        <a href="survey.html" style="color: var(--sage); font-weight: 700;">Survey Form</a>
+        <a href="admin.html">Admin</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="#survey-summary" class="btn btn-primary btn-sm">
+          View Summary (<span id="top-selected-count">0</span>)
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="survey-shell">
+    <div class="container">
+      <div class="survey-intro no-print">
+        <span class="eyebrow">Community Awareness Drive · Requirement Survey</span>
+        <h1>Monthly Grocery Requirement Survey Form</h1>
+        <p style="color: var(--ink-primary); font-weight: 600; max-width: 68ch; margin-bottom: 0.5rem;">
+          Inflation biting into your finances? So it does in ours. Let's solve that problem by buying for ourselves at wholesale quantities and distributing it amongst ourselves!
+        </p>
+        <p style="color: var(--ink-secondary); max-width: 68ch;">
+          Fill in your family details and use <strong>− / +</strong> (50 g steps) or type your <strong>Monthly Required Quantity (kg)</strong>.
+          When done, click <strong>Send on WhatsApp</strong> to share your monthly requirement with the community pool.
+        </p>
+      </div>
+
+      <!-- Community Purchase & Wholesale Prices Explainer -->
+      <section class="form-card no-print" style="margin-bottom: 1.5rem; background: var(--bg-alt); border-left: 5px solid var(--sage);">
+        <h3 style="margin-bottom: 0.5rem;">How VGro Community Wholebuy Works</h3>
+        <p style="color: var(--ink-secondary); margin-bottom: 0.9rem;">
+          Instead of each family paying retail markups separately, <strong>VGro pools our neighborhood's monthly kitchen requirements</strong> into a single bulk purchase directly from grain, dal, oil, and spice mills.
+        </p>
+        <div class="steps-grid">
+          <div class="step-card" style="padding: 1rem;">
+            <span class="step-number">01 · Mill Prices</span>
+            <h4 style="margin-bottom: 0.35rem; font-size: 1rem;">Zero Retail Markup</h4>
+            <p style="font-size: 0.86rem;">Families pay the exact wholesale mill-gate rate—typically 25%–40% below supermarket prices.</p>
+          </div>
+          <div class="step-card" style="padding: 1rem;">
+            <span class="step-number">02 · Direct Sourcing</span>
+            <h4 style="margin-bottom: 0.35rem; font-size: 1rem;">Pooled Mill Orders</h4>
+            <p style="font-size: 0.86rem;">Combined neighborhood quantities meet wholesale sack minimums directly at paddy, dal, oil, and spice mills.</p>
+          </div>
+          <div class="step-card" style="padding: 1rem;">
+            <span class="step-number">03 · This Survey</span>
+            <h4 style="margin-bottom: 0.35rem; font-size: 1rem;">Plan Our Community Pool</h4>
+            <p style="font-size: 0.86rem;">Sharing your monthly quantities helps us size our bulk mill purchase—no payment or commitment required today.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Step 1: Family Details -->
+      <form id="survey-form" class="no-print" novalidate>
+        <div class="form-card">
+          <div class="form-card__header">
+            <div>
+              <h3>1. Family &amp; Contact Details</h3>
+              <p>Tell us who is submitting this monthly requirement.</p>
+            </div>
+            <span class="step-pill">Required</span>
+          </div>
+
+          <div class="customer-grid">
+            <div class="form-group">
+              <label for="s-name">Customer / Family Name *</label>
+              <input type="text" id="s-name" placeholder="e.g., Meera Sundaram" required />
+            </div>
+            <div class="form-group">
+              <label for="s-phone">Phone / WhatsApp Number *</label>
+              <input type="tel" id="s-phone" placeholder="e.g., +91 98400 12345" required />
+            </div>
+            <div class="form-group form-group--wide">
+              <label for="s-address">Street Address / House / Flat No. *</label>
+              <input type="text" id="s-address" placeholder="e.g., Flat 3B, 14 Oakwood Avenue" required />
+            </div>
+            <div class="form-group">
+              <label for="s-location">Location / Neighborhood / Pin *</label>
+              <input type="text" id="s-location" placeholder="e.g., Adyar, Chennai 600020" required />
+            </div>
+            <div class="form-group">
+              <label for="s-family-size">Number of People in Family *</label>
+              <input type="number" id="s-family-size" min="1" max="20" value="4" required />
+            </div>
+            <div class="form-group">
+              <label for="s-grocer">Current Grocer / Store</label>
+              <input type="text" id="s-grocer" placeholder="e.g., Local Kirana / Supermarket / Online" />
+            </div>
+            <div class="form-group">
+              <label for="s-expense">Avg. Monthly Ration Expenses (₹)</label>
+              <input type="number" id="s-expense" min="0" step="100" placeholder="e.g., 6000" />
+            </div>
+            <div class="form-group form-group--wide">
+              <label for="s-notes">Notes / Additional Items Requested (Optional)</label>
+              <input type="text" id="s-notes" placeholder="e.g., Need 2 kg of Arisi Thippili if available" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Product Table with Monthly Required Qty Column (No Prices) -->
+        <div class="form-card" style="margin-top: 1.5rem;">
+          <div class="form-card__header form-card__header--wrap">
+            <div>
+              <h3>2. Enter Monthly Required Quantity (kg)</h3>
+              <p>Grouped by category. Start from <code>0.05</code> (50 g) up to any kg quantity (<code>1</code>, <code>10</code>, <code>20</code> kg). Leave blank to skip.</p>
+            </div>
+            <div class="ration-quick-actions">
+              <button type="button" class="btn btn-secondary btn-sm" id="s-autofill-btn">
+                Auto-Fill for <span id="s-autofill-size">4</span> People
+              </button>
+              <button type="button" class="btn btn-ghost btn-sm" id="s-clear-btn">Clear</button>
+            </div>
+          </div>
+
+          <div class="checklist-toolbar">
+            <div class="category-tabs" id="s-category-tabs">
+              <button type="button" class="tab-btn is-active" data-category="all" id="s-tab-all">All</button>
+              <button type="button" class="tab-btn" data-category="rice">Rice &amp; Millets</button>
+              <button type="button" class="tab-btn" data-category="pulses">Pulses &amp; Flours</button>
+              <button type="button" class="tab-btn" data-category="spices">Spices &amp; Herbs</button>
+              <button type="button" class="tab-btn" data-category="oils">Oils &amp; Dairy</button>
+              <button type="button" class="tab-btn" data-category="pantry">Nuts &amp; Pantry</button>
+            </div>
+            <div class="search-box">
+              <input type="search" id="s-search" placeholder="Search product..." autocomplete="off" />
+            </div>
+          </div>
+
+          <div id="s-categories-container" class="ration-checklist"></div>
+
+          <div class="custom-products-box" id="s-custom-products-box">
+            <div class="custom-products-box__header">
+              <h4>+ Add New Products Not Listed Above</h4>
+              <p>Need an item that isn't in the list? Enter the product name and the monthly quantity (kg) you need.</p>
+            </div>
+            <div class="custom-add-row">
+              <div class="form-group custom-name-field">
+                <label for="s-custom-name">Product Name</label>
+                <input type="text" id="s-custom-name" placeholder="e.g., Cow Ghee, Palm Jaggery, Millets" autocomplete="off" />
+              </div>
+              <div class="form-group custom-qty-field">
+                <label for="s-custom-qty">Qty Needed (kg)</label>
+                <input type="number" id="s-custom-qty" min="0.05" step="0.05" placeholder="e.g., 1" />
+              </div>
+              <button type="button" class="btn btn-secondary" id="s-add-custom-btn">+ Add Product</button>
+            </div>
+            <div id="s-custom-error" class="custom-add-error" hidden></div>
+            <div id="s-custom-list" class="custom-products-list" hidden></div>
+          </div>
+
+          <div class="form-submit-bar">
+            <div class="live-bar-summary">
+              <span>Selected Items: <strong id="s-bar-count">0</strong></span>
+              <span>Total Weight: <strong id="s-bar-weight" class="mono">0 kg</strong></span>
+            </div>
+            <a href="#survey-summary" class="btn btn-primary">Review &amp; Send on WhatsApp ↓</a>
+          </div>
+        </div>
+      </form>
+
+      <!-- Step 3: Live Requirement Summary & WhatsApp Submission (No Prices) -->
+      <section id="survey-summary" style="margin-top: 2rem;">
+        <div class="section-header section-header--row no-print">
+          <div>
+            <span class="eyebrow">Step 3 · Review &amp; Send</span>
+            <h2>Your Monthly Requirement Summary</h2>
+          </div>
+          <div class="price-list-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="s-submit-db-btn">Submit Survey to Database</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="s-send-wa-btn">Send on WhatsApp</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="s-copy-wa-btn">Copy WhatsApp Msg</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="s-print-btn">Print / Save PDF</button>
+          </div>
+        </div>
+
+        <div class="pricelist-sheet">
+          <div class="pricelist-customer-banner">
+            <div>
+              <span class="pricelist-doc-label">VGRO REQUIREMENT SURVEY · FAMILY SUBMISSION</span>
+              <h3 id="s-pl-name">Guest Family (Enter your details above)</h3>
+              <p id="s-pl-meta">Address, Location &amp; Phone will appear here.</p>
+            </div>
+            <div class="pricelist-meta-badges">
+              <span class="meta-chip" id="s-pl-size">Family: 4 people</span>
+            </div>
+          </div>
+
+          <div id="s-pl-table-wrap" class="table-wrap" hidden>
+            <table class="pricelist-table">
+              <thead>
+                <tr>
+                  <th style="width: 48px;">#</th>
+                  <th>Product</th>
+                  <th>Category</th>
+                  <th class="num">Monthly Required Qty</th>
+                </tr>
+              </thead>
+              <tbody id="s-pl-tbody"></tbody>
+              <tfoot id="s-pl-tfoot"></tfoot>
+            </table>
+          </div>
+
+          <div id="s-pl-empty" class="pricelist-empty">
+            <p><strong>No quantities entered yet.</strong></p>
+            <p>Enter your Monthly Required Qty (kg) in the table above or click <strong>Auto-Fill</strong>.</p>
+          </div>
+
+          <div id="s-status-msg" class="order-confirmation" hidden></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+// Default settings & transparent flat handling charge per kg (in INR)
+const DEFAULT_SETTINGS = {
+  handlingFeePerKg: 10,
+  whatsappPhone: "",
+  googleSheetWebhookUrl: ""
+};
+
+const CATEGORY_LABELS = {
+  rice: "1. Rice, Millets & Grains",
+  pulses: "2. Lentils, Pulses & Flours",
+  spices: "3. Spices, Herbs & Seasonings",
+  oils: "4. Cooking Oils & Dairy",
+  pantry: "5. Nuts, Sweeteners, Tamarind & Pantry"
+};
+
+// Merged 103-item mill price sheet (INR per kg):
+// Includes all 74 items from your mill price list + the remaining South Indian dry staples.
+// defaultQty4 = monthly ration (kg) for a family of 4.
+const DEFAULT_PRODUCTS = [
+  // 1. Rice, Millets & Grains
+  { id: "rice-regular", name: "RICE", category: "rice", millName: "Kaveri Paddy Mill", stepKg: 1, defaultQty4: 10, millPricePerKg: 45, retailPricePerKg: 68 },
+  { id: "sona-masoori-rice", name: "SONA MASOORI RAW RICE", category: "rice", millName: "Kaveri Paddy Mill", stepKg: 1, defaultQty4: 8, millPricePerKg: 52, retailPricePerKg: 78 },
+  { id: "ponni-raw-rice", name: "PONNI RAW RICE", category: "rice", millName: "Kaveri Paddy Mill", stepKg: 1, defaultQty4: 4, millPricePerKg: 55, retailPricePerKg: 82 },
+  { id: "boiled-rice", name: "BOILED RICE", category: "rice", millName: "Kaveri Paddy Mill", stepKg: 1, defaultQty4: 6, millPricePerKg: 53, retailPricePerKg: 78 },
+  { id: "idli-rice", name: "IDLI RICE", category: "rice", millName: "Thanjavur Rice Mill", stepKg: 1, defaultQty4: 5, millPricePerKg: 50, retailPricePerKg: 75 },
+  { id: "red-rice", name: "RED RICE", category: "rice", millName: "Palakkad Heritage Mill", stepKg: 1, defaultQty4: 2, millPricePerKg: 65, retailPricePerKg: 95 },
+  { id: "basmati-rice", name: "BASMATI RICE", category: "rice", millName: "Riverbend Rice Mill", stepKg: 1, defaultQty4: 2, millPricePerKg: 95, retailPricePerKg: 145 },
+  { id: "poha-aval", name: "BEATEN RICE / POHA (AVAL)", category: "rice", millName: "Kaveri Paddy Mill", stepKg: 0.5, defaultQty4: 1, millPricePerKg: 54, retailPricePerKg: 85 },
+  { id: "wheat", name: "WHEAT", category: "rice", millName: "Valley Chakki Mill", stepKg: 1, defaultQty4: 4, millPricePerKg: 35, retailPricePerKg: 54 },
+  { id: "idli-rava", name: "IDLI RAVA", category: "rice", millName: "Thanjavur Rice Mill", stepKg: 1, defaultQty4: 2, millPricePerKg: 45, retailPricePerKg: 68 },
+  { id: "rava", name: "RAVA", category: "rice", millName: "Midlands Roller Mill", stepKg: 0.5, defaultQty4: 1, millPricePerKg: 40, retailPricePerKg: 62 },
+  { id: "bombay-rava-fine", name: "BOMBAY RAVA (FINE SOOJI)", category: "rice", millName: "Midlands Roller Mill", stepKg: 0.5, defaultQty4: 1, millPricePerKg: 46, retailPricePerKg: 72 },
+  { id: "bansi-rava", name: "BANSI RAVA (BROKEN WHEAT)", category: "rice", millName: "Midlands Roller Mill", stepKg: 0.5, defaultQty4: 1, millPricePerKg: 52, retailPricePerKg: 80 },
+  { id: "ragi", name: "RAGI", category: "rice", millName: "Deccan Millet Co-op", stepKg: 0.5, defaultQty4: 1, millPricePerKg: 50, retailPricePerKg: 78 },
+  { id: "foxtail-millet", name: "FOXTAIL MILLET", category: "rice", millName: "Deccan Millet Co-op", stepKg: 0.5, defaultQty4: 1, millPricePerKg: 120, retailPricePerKg: 175 },
+  { id: "kodo-millet", name: "KODO MILLET", category: "rice", millName: "Deccan Millet Co-op", stepKg: 0.5, defaultQty4: 1, millPricePerKg: 95, retailPricePerKg: 145 },
+  { id: "little-millet", name: "LITTLE MILLET (SAMAI)", category: "rice", millName: "Deccan Millet Co-op", stepKg: 0.5, defaultQty4: 0.5, millPricePerKg: 92, retailPricePerKg: 148 },
+  { id: "barnyard-millet", name: "BARNYARD MILLET (KUTHIRAIVALI)", category: "rice", millName: "Deccan Millet Co-op", stepKg: 0.5, defaultQty4: 0.5, millPricePerKg: 94, retailPricePerKg: 152 },
+  { id: "pearl-millet", name: "PEARL MILLET", category: "rice", millName: "Deccan Millet Co-op", stepKg: 0.5, defaultQty4: 1, millPricePerKg: 35, retailPricePerKg: 58 },
+  { id: "sorghum", name: "SORGHUM", category: "rice", millName: "Deccan Millet Co-op", stepKg: 0.5, defaultQty4: 1, millPricePerKg: 60, retailPricePerKg: 92 },
+  { id: "barley", name: "BARLEY", category: "rice", millName: "Highland Grain Co-op", stepKg: 0.25, defaultQty4: 0.5, millPricePerKg: 75, retailPricePerKg: 115 },
+  { id: "rolled-oats", name: "ROLLED OATS", category: "rice", millName: "Highland Grain Co-op", stepKg: 0.5, defaultQty4: 1, millPricePerKg: 120, retailPricePerKg: 185 },
+
+  // 2. Lentils, Pulses & Flours
+  { id: "toor-dhal", name: "TOOR DHAL", category: "pulses", millName: "Deccan Dal Mill", stepKg: 0.5, defaultQty4: 3, millPricePerKg: 144, retailPricePerKg: 205 },
+  { id: "urad-dal", name: "URAD DAL", category: "pulses", millName: "Greenfield Pulse Mill", stepKg: 0.5, defaultQty4: 2, millPricePerKg: 130, retailPricePerKg: 190 },
+  { id: "split-urad-dal", name: "SPLIT URAD DAL", category: "pulses", millName: "Greenfield Pulse Mill", stepKg: 0.5, defaultQty4: 0.5, millPricePerKg: 130, retailPricePerKg: 190 },
+  { id: "bg-dal", name: "BG DAL", category: "pulses", millName: "Deccan Dal Mill", stepKg: 0.5, defaultQty4: 1, millPricePerKg: 97, retailPricePerKg: 145 },
+  { id: "yellow-moong-dal", name: "YELLOW MOONG DAL (PASI PARUPPU)", category: "pulses", millName: "Deccan Dal Mill", stepKg: 0.5, defaultQty4: 1.5, millPricePerKg: 112, retailPricePerKg: 165 },
+  { id: "mung-bean", name: "MUNG BEAN", category: "pulses", millName: "Greenfield Pulse Mill", stepKg: 0.5, defaultQty4: 1, millPricePerKg: 120, retailPricePerKg: 175 },
+  { id: "chickpeas", name: "CHICKPEAS", category: "pulses", millName: "Greenfield Pulse Mill", stepKg: 0.5, defaultQty4: 1, millPricePerKg: 80, retailPricePerKg: 125 },
+  { id: "kala-chana", name: "KALA CHANA (BLACK CHICKPEAS)", category: "pulses", millName: "Greenfield Pulse Mill", stepKg: 0.5, defaultQty4: 0.5, millPricePerKg: 82, retailPricePerKg: 125 },
+  { id: "karamani-lobia", name: "KARAMANI / BLACK-EYED PEAS", category: "pulses", millName: "Greenfield Pulse Mill", stepKg: 0.5, defaultQty4: 0.5, millPricePerKg: 92, retailPricePerKg: 140 },
+  { id: "red-rajma", name: "RED RAJMA (KIDNEY BEANS)", category: "pulses", millName: "Greenfield Pulse Mill", stepKg: 0.5, defaultQty4: 0.5, millPricePerKg: 125, retailPricePerKg: 185 },
+  { id: "horse-gram", name: "HORSE GRAM (KOLLU)", category: "pulses", millName: "Deccan Millet Co-op", stepKg: 0.25, defaultQty4: 0.25, millPricePerKg: 78, retailPricePerKg: 120 },
+  { id: "fried-gram", name: "FRIED GRAM", category: "pulses", millName: "Deccan Dal Mill", stepKg: 0.25, defaultQty4: 0.5, millPricePerKg: 110, retailPricePerKg: 165 },
+  { id: "whole-wheat-atta", name: "WHOLE WHEAT FLOUR (ATTA)", category: "pulses", millName: "Valley Chakki Mill", stepKg: 1, defaultQty4: 4, millPricePerKg: 38, retailPricePerKg: 58 },
+  { id: "idiyappam-flour", name: "IDIYAPPAM / ROASTED RICE FLOUR", category: "pulses", millName: "Valley Chakki Mill", stepKg: 0.5, defaultQty4: 1, millPricePerKg: 58, retailPricePerKg: 90 },
+  { id: "raw-rice-flour", name: "RAW RICE FLOUR (ARISI MAAVU)", category: "pulses", millName: "Valley Chakki Mill", stepKg: 0.5, defaultQty4: 1, millPricePerKg: 54, retailPricePerKg: 84 },
+  { id: "ragi-flour", name: "RAGI FLOUR", category: "pulses", millName: "Deccan Millet Co-op", stepKg: 0.5, defaultQty4: 1, millPricePerKg: 52, retailPricePerKg: 82 },
+  { id: "besan-gram-flour", name: "BESAN / GRAM FLOUR", category: "pulses", millName: "Deccan Dal Mill", stepKg: 0.5, defaultQty4: 1, millPricePerKg: 82, retailPricePerKg: 125 },
+  { id: "roasted-gram-flour", name: "ROASTED GRAM FLOUR", category: "pulses", millName: "Deccan Dal Mill", stepKg: 0.25, defaultQty4: 0.5, millPricePerKg: 95, retailPricePerKg: 145 },
+  { id: "corn-flour", name: "CORN FLOUR", category: "pulses", millName: "Midlands Roller Mill", stepKg: 0.25, defaultQty4: 0.5, millPricePerKg: 60, retailPricePerKg: 95 },
+
+  // 3. Spices, Herbs & Seasonings
+  { id: "amchur", name: "AMCHUR", category: "spices", millName: "SpiceHill Grinder", stepKg: 0.05, defaultQty4: 0.1, millPricePerKg: 540, retailPricePerKg: 780 },
+  { id: "anar-dhana", name: "ANAR DHANA", category: "spices", millName: "SpiceHill Grinder", stepKg: 0.05, defaultQty4: 0.1, millPricePerKg: 350, retailPricePerKg: 520 },
+  { id: "arisi-thippili", name: "ARISI THIPPILI", category: "spices", millName: "Western Ghats Spice Co-op", stepKg: 0.05, defaultQty4: 0.05, millPricePerKg: 0, retailPricePerKg: 0 },
+  { id: "asafoetida", name: "ASAFOETIDA", category: "spices", millName: "SpiceHill Grinder", stepKg: 0.05, defaultQty4: 0.1, millPricePerKg: 2000, retailPricePerKg: 2800 },
+  { id: "bay-leaf", name: "BAY LEAF", category: "spices", millName: "Western Ghats Spice Co-op", stepKg: 0.025, defaultQty4: 0.05, millPricePerKg: 110, retailPricePerKg: 180 },
+  { id: "black-salt", name: "BLACK SALT", category: "spices", millName: "Coastline Salt Pans", stepKg: 0.1, defaultQty4: 0.2, millPricePerKg: 28, retailPricePerKg: 50 },
+  { id: "cardamom-black", name: "CARDAMOM BLACK", category: "spices", millName: "Western Ghats Spice Co-op", stepKg: 0.025, defaultQty4: 0.05, millPricePerKg: 2000, retailPricePerKg: 2850 },
+  { id: "cardamom-green", name: "CARDAMOM GREEN", category: "spices", millName: "Western Ghats Spice Co-op", stepKg: 0.025, defaultQty4: 0.05, millPricePerKg: 3000, retailPricePerKg: 4200 },
+  { id: "carrom-seeds", name: "CARROM SEEDS", category: "spices", millName: "SpiceHill Grinder", stepKg: 0.05, defaultQty4: 0.1, millPricePerKg: 210, retailPricePerKg: 320 },
+  { id: "chilli-byadagi", name: "CHILLI BYADAGI", category: "spices", millName: "Guntur Spice Exchange", stepKg: 0.05, defaultQty4: 0.25, millPricePerKg: 450, retailPricePerKg: 650 },
+  { id: "chilli-green", name: "CHILLI GREEN", category: "spices", millName: "Local Farm Direct", stepKg: 0.25, defaultQty4: 1, millPricePerKg: 60, retailPricePerKg: 95 },
+  { id: "chilli-guntur", name: "CHILLI GUNTUR", category: "spices", millName: "Guntur Spice Exchange", stepKg: 0.05, defaultQty4: 0.25, millPricePerKg: 265, retailPricePerKg: 390 },
+  { id: "chilli-powder-byadige", name: "CHILLI POWDER BYADIGE", category: "spices", millName: "Guntur Spice Exchange", stepKg: 0.05, defaultQty4: 0.25, millPricePerKg: 540, retailPricePerKg: 780 },
+  { id: "chilli-powder-guntur", name: "CHILLI POWDER GUNTUR", category: "spices", millName: "Guntur Spice Exchange", stepKg: 0.05, defaultQty4: 0.25, millPricePerKg: 300, retailPricePerKg: 450 },
+  { id: "cinnamon", name: "CINNAMON", category: "spices", millName: "Western Ghats Spice Co-op", stepKg: 0.025, defaultQty4: 0.05, millPricePerKg: 260, retailPricePerKg: 400 },
+  { id: "citric-acid", name: "CITRIC ACID", category: "spices", millName: "Pantry Bulk Co-op", stepKg: 0.05, defaultQty4: 0.1, millPricePerKg: 200, retailPricePerKg: 310 },
+  { id: "cloves", name: "CLOVES", category: "spices", millName: "Western Ghats Spice Co-op", stepKg: 0.025, defaultQty4: 0.05, millPricePerKg: 900, retailPricePerKg: 1320 },
+  { id: "coriander-leaves", name: "CORIANDER LEAVES", category: "spices", millName: "Local Farm Direct", stepKg: 0.25, defaultQty4: 1, millPricePerKg: 60, retailPricePerKg: 95 },
+  { id: "coriander-seeds", name: "CORIANDER SEEDS", category: "spices", millName: "SpiceHill Grinder", stepKg: 0.25, defaultQty4: 0.5, millPricePerKg: 195, retailPricePerKg: 295 },
+  { id: "cumin", name: "CUMIN", category: "spices", millName: "SpiceHill Grinder", stepKg: 0.05, defaultQty4: 0.25, millPricePerKg: 300, retailPricePerKg: 450 },
+  { id: "curry-leaves-dry", name: "CURRY LEAVES DRY", category: "spices", millName: "SpiceHill Grinder", stepKg: 0.05, defaultQty4: 0.1, millPricePerKg: 800, retailPricePerKg: 1150 },
+  { id: "fennel-seeds", name: "FENNEL SEEDS", category: "spices", millName: "SpiceHill Grinder", stepKg: 0.05, defaultQty4: 0.1, millPricePerKg: 240, retailPricePerKg: 360 },
+  { id: "fenugreek-seeds", name: "FENUGREEK SEEDS", category: "spices", millName: "SpiceHill Grinder", stepKg: 0.05, defaultQty4: 0.25, millPricePerKg: 80, retailPricePerKg: 130 },
+  { id: "garlic", name: "GARLIC", category: "spices", millName: "Local Farm Direct", stepKg: 0.25, defaultQty4: 1, millPricePerKg: 60, retailPricePerKg: 110 },
+  { id: "ginger-dry", name: "GINGER(DRY)", category: "spices", millName: "Western Ghats Spice Co-op", stepKg: 0.05, defaultQty4: 0.1, millPricePerKg: 360, retailPricePerKg: 540 },
+  { id: "ginger-fresh", name: "GINGER(FRESH)", category: "spices", millName: "Local Farm Direct", stepKg: 0.25, defaultQty4: 1, millPricePerKg: 60, retailPricePerKg: 100 },
+  { id: "kasuri-methi", name: "KASURI METHI", category: "spices", millName: "SpiceHill Grinder", stepKg: 0.05, defaultQty4: 0.1, millPricePerKg: 200, retailPricePerKg: 320 },
+  { id: "mace", name: "MACE", category: "spices", millName: "Western Ghats Spice Co-op", stepKg: 0.025, defaultQty4: 0.05, millPricePerKg: 2100, retailPricePerKg: 2950 },
+  { id: "mustard", name: "MUSTARD", category: "spices", millName: "SpiceHill Grinder", stepKg: 0.05, defaultQty4: 0.25, millPricePerKg: 90, retailPricePerKg: 145 },
+  { id: "nutmeg", name: "NUTMEG", category: "spices", millName: "Western Ghats Spice Co-op", stepKg: 0.025, defaultQty4: 0.05, millPricePerKg: 780, retailPricePerKg: 1150 },
+  { id: "pepper", name: "PEPPER", category: "spices", millName: "Western Ghats Spice Co-op", stepKg: 0.05, defaultQty4: 0.2, millPricePerKg: 850, retailPricePerKg: 1220 },
+  { id: "poppy-seeds", name: "POPPY SEEDS (KHAS KHAS)", category: "spices", millName: "SpiceHill Grinder", stepKg: 0.05, defaultQty4: 0.1, millPricePerKg: 980, retailPricePerKg: 1450 },
+  { id: "pudhina-dry", name: "PUDHINA DRY", category: "spices", millName: "SpiceHill Grinder", stepKg: 0.05, defaultQty4: 0.1, millPricePerKg: 160, retailPricePerKg: 250 },
+  { id: "salt", name: "SALT", category: "spices", millName: "Coastline Salt Pans", stepKg: 0.5, defaultQty4: 2, millPricePerKg: 10, retailPricePerKg: 25 },
+  { id: "crystal-sea-salt", name: "CRYSTAL SEA SALT (KALLU UPPU)", category: "spices", millName: "Coastline Salt Pans", stepKg: 1, defaultQty4: 1, millPricePerKg: 18, retailPricePerKg: 35 },
+  { id: "soda", name: "SODA", category: "spices", millName: "Pantry Bulk Co-op", stepKg: 0.05, defaultQty4: 0.1, millPricePerKg: 60, retailPricePerKg: 95 },
+  { id: "star-anise", name: "STAR ANISE", category: "spices", millName: "Western Ghats Spice Co-op", stepKg: 0.025, defaultQty4: 0.05, millPricePerKg: 800, retailPricePerKg: 1180 },
+  { id: "stone-flower", name: "STONE FLOWER", category: "spices", millName: "Western Ghats Spice Co-op", stepKg: 0.025, defaultQty4: 0.05, millPricePerKg: 540, retailPricePerKg: 790 },
+  { id: "turmeric", name: "TURMERIC", category: "spices", millName: "SpiceHill Grinder", stepKg: 0.05, defaultQty4: 0.2, millPricePerKg: 200, retailPricePerKg: 310 },
+  { id: "turmeric-powder", name: "TURMERIC POWDER", category: "spices", millName: "SpiceHill Grinder", stepKg: 0.05, defaultQty4: 0.25, millPricePerKg: 240, retailPricePerKg: 360 },
+  { id: "yellow-mustard", name: "YELLOW MUSTARD", category: "spices", millName: "SpiceHill Grinder", stepKg: 0.05, defaultQty4: 0.1, millPricePerKg: 110, retailPricePerKg: 175 },
+  { id: "shahi-jeera", name: "SHAHI JEERA", category: "spices", millName: "Western Ghats Spice Co-op", stepKg: 0.025, defaultQty4: 0.05, millPricePerKg: 900, retailPricePerKg: 1320 },
+
+  // 4. Cooking Oils & Dairy
+  { id: "gingelly-oil", name: "GINGELLY OIL", category: "oils", millName: "Sunpress Village Oilery", stepKg: 0.5, defaultQty4: 1, millPricePerKg: 300, retailPricePerKg: 430 },
+  { id: "sunflower-oil", name: "SUNFLOWER OIL", category: "oils", millName: "Sunpress Village Oilery", stepKg: 0.5, defaultQty4: 3, millPricePerKg: 180, retailPricePerKg: 260 },
+  { id: "milk-powder", name: "MILK POWDER", category: "oils", millName: "Dairy Co-op", stepKg: 0.25, defaultQty4: 0.5, millPricePerKg: 450, retailPricePerKg: 640 },
+
+  // 5. Nuts, Sweeteners, Tamarind & Pantry
+  { id: "badam", name: "BADAM", category: "pantry", millName: "Dry Fruit Co-op", stepKg: 0.25, defaultQty4: 0.5, millPricePerKg: 700, retailPricePerKg: 1020 },
+  { id: "cashew", name: "CASHEW", category: "pantry", millName: "Konkan Cashew Co-op", stepKg: 0.05, defaultQty4: 0.25, millPricePerKg: 700, retailPricePerKg: 1050 },
+  { id: "golden-raisins", name: "GOLDEN RAISINS", category: "pantry", millName: "Sangli Vineyard Co-op", stepKg: 0.25, defaultQty4: 0.25, millPricePerKg: 320, retailPricePerKg: 480 },
+  { id: "ground-nut", name: "GROUND NUT", category: "pantry", millName: "Sunpress Village Oilery", stepKg: 0.5, defaultQty4: 1, millPricePerKg: 158, retailPricePerKg: 230 },
+  { id: "coconut-dry", name: "COCONUT DRY", category: "pantry", millName: "Pollachi Coconut Collective", stepKg: 0.25, defaultQty4: 0.5, millPricePerKg: 380, retailPricePerKg: 540 },
+  { id: "sesame-seeds", name: "SESAME SEEDS", category: "pantry", millName: "Sunpress Village Oilery", stepKg: 0.05, defaultQty4: 0.25, millPricePerKg: 155, retailPricePerKg: 240 },
+  { id: "white-sesame-seeds", name: "WHITE SESAME SEEDS", category: "pantry", millName: "Sunpress Village Oilery", stepKg: 0.05, defaultQty4: 0.25, millPricePerKg: 145, retailPricePerKg: 225 },
+  { id: "black-sesame-seeds", name: "BLACK SESAME SEEDS", category: "pantry", millName: "Sunpress Village Oilery", stepKg: 0.05, defaultQty4: 0.25, millPricePerKg: 195, retailPricePerKg: 300 },
+  { id: "jaggery", name: "JAGGERY", category: "pantry", millName: "CanePress Cooperative", stepKg: 0.5, defaultQty4: 1, millPricePerKg: 70, retailPricePerKg: 110 },
+  { id: "palm-jaggery", name: "PALM JAGGERY (KARUPATTI)", category: "pantry", millName: "Tirunelveli Palm Co-op", stepKg: 0.5, defaultQty4: 0.5, millPricePerKg: 190, retailPricePerKg: 295 },
+  { id: "sugar", name: "SUGAR", category: "pantry", millName: "CanePress Cooperative", stepKg: 0.5, defaultQty4: 1.5, millPricePerKg: 60, retailPricePerKg: 85 },
+  { id: "tamarind", name: "TAMARIND", category: "pantry", millName: "Dharmapuri Tamarind Co-op", stepKg: 0.5, defaultQty4: 1, millPricePerKg: 140, retailPricePerKg: 215 },
+  { id: "tamarind-paste", name: "TAMARIND PASTE", category: "pantry", millName: "Dharmapuri Tamarind Co-op", stepKg: 0.25, defaultQty4: 0.5, millPricePerKg: 100, retailPricePerKg: 160 },
+  { id: "roasted-vermicelli", name: "ROASTED VERMICELLI (SEMIYA)", category: "pantry", millName: "Midlands Roller Mill", stepKg: 0.5, defaultQty4: 0.5, millPricePerKg: 68, retailPricePerKg: 110 },
+  { id: "sago-sabudana", name: "SAGO / SABUDANA", category: "pantry", millName: "Salem Tapioca Mill", stepKg: 0.5, defaultQty4: 0.5, millPricePerKg: 72, retailPricePerKg: 115 },
+  { id: "urad-appalam", name: "URAD APPALAM (PAPAD)", category: "pantry", millName: "Madurai Home Collective", stepKg: 0.25, defaultQty4: 0.25, millPricePerKg: 180, retailPricePerKg: 280 },
+  { id: "sundried-vathal", name: "SUN-DRIED VATHAL", category: "pantry", millName: "Madurai Home Collective", stepKg: 0.25, defaultQty4: 0.25, millPricePerKg: 240, retailPricePerKg: 380 },
+  { id: "camphor", name: "CAMPHOR", category: "pantry", millName: "Pantry Bulk Co-op", stepKg: 0.025, defaultQty4: 0.05, millPricePerKg: 2000, retailPricePerKg: 2800 }
+];
+
+const DROP_HUBS = [
+  {
+    name: "Oakwood Community Porch",
+    zone: "North Oakwood · 14 Oakwood Ave",
+    window: "Saturdays, 8:00 AM – 12:00 PM",
+    steward: "Meera & Dan (Stewards)",
+    capacity: "58 / 70 family slots filled"
+  },
+  {
+    name: "Maple Street Co-op Garage",
+    zone: "Central Maple · 218 Maple St",
+    window: "Saturdays, 4:00 PM – 7:00 PM",
+    steward: "Tariq H. (Steward)",
+    capacity: "49 / 60 family slots filled"
+  },
+  {
+    name: "Riverside School Gate",
+    zone: "East Riverside · 90 River Rd",
+    window: "Sundays, 9:00 AM – 1:00 PM",
+    steward: "Elena & Sam (Stewards)",
+    capacity: "35 / 50 family slots filled"
+  }
+];
+
+// Shared live store backed by localStorage so Admin edits reflect immediately on the Storefront
+const VGroStore = {
+  KEYS: {
+    CATALOG: "vgro_admin_catalog_v2",
+    SETTINGS: "vgro_admin_settings_v2"
+  },
+  getCatalog() {
+    try {
+      const raw = localStorage.getItem(this.KEYS.CATALOG);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch {
+      // Fallback to defaults
+    }
+    return DEFAULT_PRODUCTS.map((p) => ({ ...p }));
+  },
+  saveCatalog(products) {
+    localStorage.setItem(this.KEYS.CATALOG, JSON.stringify(products));
+  },
+  getSettings() {
+    try {
+      const raw = localStorage.getItem(this.KEYS.SETTINGS);
+      if (raw) {
+        return { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+      }
+    } catch {
+      // Fallback to defaults
+    }
+    return { ...DEFAULT_SETTINGS };
+  },
+  saveSettings(settings) {
+    localStorage.setItem(this.KEYS.SETTINGS, JSON.stringify(settings));
+  },
+  resetAll() {
+    localStorage.removeItem(this.KEYS.CATALOG);
+    localStorage.removeItem(this.KEYS.SETTINGS);
+  }
+};
+
+  </script>
+  <script>
+(() => {
+  let products = [];
+  let whatsappPhone = (VGroStore.getSettings().whatsappPhone || "").replace(/\D/g, "");
+  let googleSheetWebhookUrl = (VGroStore.getSettings().googleSheetWebhookUrl || "").trim();
+  let activeCategory = "all";
+  let searchQuery = "";
+  const quantities = {};
+  const customProducts = [];
+
+  const els = {
+    tabAll: document.getElementById("s-tab-all"),
+    tabs: document.getElementById("s-category-tabs"),
+    search: document.getElementById("s-search"),
+    categoriesContainer: document.getElementById("s-categories-container"),
+    customName: document.getElementById("s-custom-name"),
+    customQty: document.getElementById("s-custom-qty"),
+    addCustomBtn: document.getElementById("s-add-custom-btn"),
+    customError: document.getElementById("s-custom-error"),
+    customList: document.getElementById("s-custom-list"),
+    autofillBtn: document.getElementById("s-autofill-btn"),
+    autofillSize: document.getElementById("s-autofill-size"),
+    clearBtn: document.getElementById("s-clear-btn"),
+    topCount: document.getElementById("top-selected-count"),
+    barCount: document.getElementById("s-bar-count"),
+    barWeight: document.getElementById("s-bar-weight"),
+    name: document.getElementById("s-name"),
+    phone: document.getElementById("s-phone"),
+    address: document.getElementById("s-address"),
+    location: document.getElementById("s-location"),
+    familySize: document.getElementById("s-family-size"),
+    grocer: document.getElementById("s-grocer"),
+    expense: document.getElementById("s-expense"),
+    notes: document.getElementById("s-notes"),
+    plName: document.getElementById("s-pl-name"),
+    plMeta: document.getElementById("s-pl-meta"),
+    plSize: document.getElementById("s-pl-size"),
+    plTableWrap: document.getElementById("s-pl-table-wrap"),
+    plTbody: document.getElementById("s-pl-tbody"),
+    plTfoot: document.getElementById("s-pl-tfoot"),
+    plEmpty: document.getElementById("s-pl-empty"),
+    submitDbBtn: document.getElementById("s-submit-db-btn"),
+    sendWaBtn: document.getElementById("s-send-wa-btn"),
+    copyWaBtn: document.getElementById("s-copy-wa-btn"),
+    printBtn: document.getElementById("s-print-btn"),
+    statusMsg: document.getElementById("s-status-msg")
+  };
+
+  function loadProducts() {
+    products = VGroStore.getCatalog().filter((p) => p.includeInSurvey !== false);
+    els.tabAll.textContent = `All (${products.length})`;
+  }
+
+  function formatWeight(kg) {
+    const r = Math.round(kg * 1000) / 1000;
+    if (r > 0 && r < 1) return `${Math.round(r * 1000)} g`;
+    return `${Number.isInteger(r) ? r : r.toFixed(2).replace(/\.?0+$/, "")} kg`;
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function makeCustomId(name) {
+    const slug = name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
+    return slug ? `custom-${slug}` : `custom-${Date.now()}`;
+  }
+
+  function getAllSelectedItems() {
+    const catalogSelected = products
+      .map((p) => {
+        const qty = Number(quantities[p.id] || 0);
+        return qty > 0 ? { p, qty } : null;
+      })
+      .filter(Boolean);
+
+    const customSelected = customProducts
+      .filter((cp) => Number(cp.qty) > 0)
+      .map((cp) => ({
+        p: {
+          id: cp.id,
+          name: cp.name,
+          category: "Custom / Requested",
+          isCustom: true
+        },
+        qty: Number(cp.qty)
+      }));
+
+    return [...catalogSelected, ...customSelected];
+  }
+
+  function renderCustomProducts() {
+    if (!els.customList) return;
+    if (customProducts.length === 0) {
+      els.customList.hidden = true;
+      els.customList.innerHTML = "";
+      return;
+    }
+
+    els.customList.hidden = false;
+    const rowsHtml = customProducts
+      .map((cp, idx) => {
+        const qty = Number(cp.qty || 0);
+        const safeName = escapeHtml(cp.name);
+        return `
+          <tr class="${qty > 0 ? "is-selected" : ""}">
+            <td class="mono" style="width: 48px;">${idx + 1}</td>
+            <td><strong>${safeName}</strong></td>
+            <td class="num" style="width: 340px;">
+              <div style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 0.4rem;">
+                <button type="button" class="qty-btn" data-custom-step="dec" data-id="${escapeHtml(cp.id)}" aria-label="Decrease 50g for ${safeName}">−</button>
+                <input
+                  type="number"
+                  class="survey-qty-input custom-qty-input"
+                  min="0"
+                  step="0.05"
+                  value="${qty}"
+                  placeholder="0"
+                  data-id="${escapeHtml(cp.id)}"
+                  aria-label="Monthly required quantity in kg for ${safeName}"
+                />
+                <button type="button" class="qty-btn" data-custom-step="inc" data-id="${escapeHtml(cp.id)}" aria-label="Increase 50g for ${safeName}">+</button>
+                <span class="qty-chosen-label" style="min-width: 58px; text-align: left; font-weight: 700; color: ${qty > 0 ? "var(--sage)" : "var(--ink-muted)"};">
+                  ${qty > 0 ? formatWeight(qty) : "—"}
+                </span>
+                <button type="button" class="btn btn-ghost btn-sm" data-remove-custom="${escapeHtml(cp.id)}" aria-label="Remove ${safeName}" style="padding: 0.25rem 0.5rem;">Remove</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      })
+      .join("");
+
+    els.customList.innerHTML = `
+      <div class="survey-table-wrap">
+        <table class="survey-table" aria-label="Added new products">
+          <thead>
+            <tr>
+              <th style="width: 48px;">#</th>
+              <th>Added Product</th>
+              <th class="num" style="width: 340px;">Monthly Required Qty (kg)</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  function addCustomProduct(silent = false) {
+    if (!els.customName || !els.customQty) return false;
+    const name = els.customName.value.trim();
+    const rawQty = parseFloat(els.customQty.value);
+    const qty = Number.isNaN(rawQty) || rawQty <= 0 ? 0 : Math.round(rawQty * 100) / 100;
+
+    if (!name || qty <= 0) {
+      if (!silent && els.customError) {
+        els.customError.hidden = false;
+        els.customError.textContent = !name
+          ? "Please enter a product name."
+          : "Please enter a quantity greater than 0 kg.";
+      }
+      return false;
+    }
+
+    if (els.customError) els.customError.hidden = true;
+
+    const id = makeCustomId(name);
+    const existing = customProducts.find(
+      (cp) => cp.id === id || cp.name.toLowerCase() === name.toLowerCase()
+    );
+    if (existing) {
+      existing.qty = Math.round((Number(existing.qty || 0) + qty) * 100) / 100;
+    } else {
+      customProducts.push({ id, name, qty });
+    }
+
+    els.customName.value = "";
+    els.customQty.value = "";
+    if (!silent) els.customName.focus();
+    renderCustomProducts();
+    renderSummary();
+    return true;
+  }
+
+  function commitPendingCustomProduct() {
+    if (!els.customName || !els.customQty) return;
+    const name = els.customName.value.trim();
+    const rawQty = parseFloat(els.customQty.value);
+    if (name && !Number.isNaN(rawQty) && rawQty > 0) {
+      addCustomProduct(true);
+    }
+  }
+
+  function getCustomer() {
+    return {
+      name: els.name.value.trim(),
+      phone: els.phone.value.trim(),
+      address: els.address.value.trim(),
+      location: els.location.value.trim(),
+      familySize: Math.max(1, Math.min(20, Number(els.familySize.value) || 4)),
+      currentGrocer: els.grocer ? els.grocer.value.trim() : "",
+      avgMonthlyExpense: els.expense ? Math.max(0, Number(els.expense.value) || 0) : 0,
+      notes: els.notes.value.trim()
+    };
+  }
+
+  function renderCustomerBanner() {
+    const c = getCustomer();
+    els.autofillSize.textContent = String(c.familySize);
+    els.plName.textContent = c.name || "Guest Family (Enter your details above)";
+    const parts = [
+      c.address,
+      c.location,
+      c.phone ? `Ph: ${c.phone}` : "",
+      c.currentGrocer ? `Current Grocer: ${c.currentGrocer}` : "",
+      c.avgMonthlyExpense > 0 ? `Avg. Monthly Spend: ₹${c.avgMonthlyExpense.toLocaleString("en-IN")}` : ""
+    ].filter(Boolean);
+    els.plMeta.textContent = parts.length ? parts.join(" · ") : "Address, Location & Phone will appear here.";
+    els.plSize.textContent = `Family: ${c.familySize} ${c.familySize === 1 ? "person" : "people"}`;
+  }
+
+  function renderSurveyTable() {
+    const q = searchQuery.trim().toLowerCase();
+    const categoriesToShow =
+      activeCategory === "all" ? Object.keys(CATEGORY_LABELS) : [activeCategory];
+
+    const blocksHtml = categoriesToShow
+      .map((catKey) => {
+        const list = products.filter((p) => {
+          const catOk = p.category === catKey;
+          const qOk = !q || p.name.toLowerCase().includes(q);
+          return catOk && qOk;
+        });
+
+        if (list.length === 0) return "";
+
+        const rowsHtml = list
+          .map((p, idx) => {
+            const qty = Number(quantities[p.id] || 0);
+            return `
+              <tr class="${qty > 0 ? "is-selected" : ""}">
+                <td class="mono" style="width: 48px;">${idx + 1}</td>
+                <td><strong>${p.name}</strong></td>
+                <td class="num" style="width: 310px;">
+                  <div style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 0.4rem;">
+                    <button type="button" class="qty-btn" data-step="dec" data-id="${p.id}" aria-label="Decrease 50g for ${p.name}">−</button>
+                    <input
+                      type="number"
+                      class="survey-qty-input"
+                      min="0"
+                      step="0.05"
+                      value="${qty}"
+                      placeholder="0"
+                      data-id="${p.id}"
+                      aria-label="Monthly required quantity in kg for ${p.name}"
+                    />
+                    <button type="button" class="qty-btn" data-step="inc" data-id="${p.id}" aria-label="Increase 50g for ${p.name}">+</button>
+                    <span class="qty-chosen-label" style="min-width: 58px; text-align: left; font-weight: 700; color: ${qty > 0 ? "var(--sage)" : "var(--ink-muted)"};">
+                      ${qty > 0 ? formatWeight(qty) : "—"}
+                    </span>
+                  </div>
+                </td>
+              </tr>
+            `;
+          })
+          .join("");
+
+        return `
+          <div class="ration-category-block">
+            <div class="ration-category-title">
+              <span>${CATEGORY_LABELS[catKey] || catKey}</span>
+              <span class="ration-category-count">${list.length} items</span>
+            </div>
+            <div class="survey-table-wrap" style="border: none; border-radius: 0;">
+              <table class="survey-table" aria-label="${CATEGORY_LABELS[catKey] || catKey}">
+                <thead>
+                  <tr>
+                    <th style="width: 48px;">#</th>
+                    <th>Product Name</th>
+                    <th class="num" style="width: 310px;">Monthly Required Qty (kg)</th>
+                  </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      })
+      .filter(Boolean)
+      .join("");
+
+    els.categoriesContainer.innerHTML =
+      blocksHtml || `<div class="empty-state"><p><strong>No products matched your search.</strong></p></div>`;
+  }
+
+  function renderSummary() {
+    const selected = getAllSelectedItems();
+
+    const totalWeight = selected.reduce((s, e) => s + e.qty, 0);
+
+    els.topCount.textContent = String(selected.length);
+    els.barCount.textContent = String(selected.length);
+    els.barWeight.textContent = formatWeight(totalWeight);
+
+    if (selected.length === 0) {
+      els.plTableWrap.hidden = true;
+      els.plEmpty.hidden = false;
+      if (els.submitDbBtn) els.submitDbBtn.disabled = true;
+      els.sendWaBtn.disabled = true;
+      els.copyWaBtn.disabled = true;
+      els.printBtn.disabled = true;
+      return;
+    }
+
+    els.plTableWrap.hidden = false;
+    els.plEmpty.hidden = true;
+    if (els.submitDbBtn) els.submitDbBtn.disabled = false;
+    els.sendWaBtn.disabled = false;
+    els.copyWaBtn.disabled = false;
+    els.printBtn.disabled = false;
+
+    els.plTbody.innerHTML = selected
+      .map(
+        (e, i) => `
+        <tr>
+          <td class="mono">${i + 1}</td>
+          <td><strong>${escapeHtml(e.p.name)}</strong></td>
+          <td style="color: var(--ink-muted); font-size: 0.82rem;">${escapeHtml(CATEGORY_LABELS[e.p.category] || e.p.category)}</td>
+          <td class="num"><strong>${formatWeight(e.qty)}</strong></td>
+        </tr>
+      `
+      )
+      .join("");
+
+    els.plTfoot.innerHTML = `
+      <tr>
+        <td colspan="3"><strong>TOTAL (${selected.length} products)</strong></td>
+        <td class="num" style="color: var(--sage); font-size: 1.05rem;">${formatWeight(totalWeight)}</td>
+      </tr>
+    `;
+  }
+
+  function buildWhatsAppText() {
+    commitPendingCustomProduct();
+    const c = getCustomer();
+    const selected = getAllSelectedItems();
+    if (selected.length === 0) return "";
+
+    let weight = 0;
+    const lines = selected.map((x, i) => {
+      weight += x.qty;
+      const tag = x.p.isCustom ? " _(New / Requested)_" : "";
+      return `${i + 1}. ${x.p.name}${tag} — *${formatWeight(x.qty)}*`;
+    });
+
+    const msg = [
+      `*VGRO MONTHLY REQUIREMENT SURVEY*`,
+      `--------------------------------`,
+      ``,
+      `*Family Details*`,
+      `• *Name:* ${c.name || "Not given"}`,
+      `• *Phone:* ${c.phone || "Not given"}`,
+      `• *Address:* ${c.address || "Not given"}`,
+      `• *Location:* ${c.location || "Not given"}`,
+      `• *Family Size:* ${c.familySize} ${c.familySize === 1 ? "person" : "people"}`,
+      c.currentGrocer ? `• *Current Grocer:* ${c.currentGrocer}` : null,
+      c.avgMonthlyExpense > 0 ? `• *Avg. Monthly Spend:* ₹${c.avgMonthlyExpense.toLocaleString("en-IN")}` : null,
+      ``,
+      `*Monthly Required Quantities*`,
+      ...lines,
+      ``,
+      `--------------------------------`,
+      `*Total Items:* ${selected.length}`,
+      `*Total Weight:* ${formatWeight(weight)}`,
+      c.notes ? `*Notes:* ${c.notes}` : null
+    ].filter((line) => line !== null);
+    return msg.join("\n");
+  }
+
+  async function sendToGoogleSheet(payload) {
+    if (!googleSheetWebhookUrl) return false;
+    try {
+      await fetch(googleSheetWebhookUrl, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function bindEvents() {
+    [els.name, els.phone, els.address, els.location, els.familySize, els.grocer, els.expense, els.notes].forEach((el) => {
+      if (el) el.addEventListener("input", renderCustomerBanner);
+    });
+
+    els.tabs.addEventListener("click", (e) => {
+      const btn = e.target.closest(".tab-btn");
+      if (!btn) return;
+      activeCategory = btn.dataset.category;
+      els.tabs.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("is-active", b === btn));
+      renderSurveyTable();
+    });
+
+    els.search.addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderSurveyTable();
+    });
+
+    els.categoriesContainer.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-step]");
+      if (!btn) return;
+      const id = btn.dataset.id;
+      const cur = Number(quantities[id] || 0);
+      const next = btn.dataset.step === "inc" ? cur + 0.05 : cur - 0.05;
+      const val = Math.max(0, Math.round(next * 100) / 100);
+      if (val <= 0) delete quantities[id];
+      else quantities[id] = val;
+
+      const tr = btn.closest("tr");
+      if (tr) {
+        tr.classList.toggle("is-selected", val > 0);
+        const input = tr.querySelector(".survey-qty-input");
+        if (input) input.value = val;
+        const label = tr.querySelector(".qty-chosen-label");
+        if (label) {
+          label.textContent = val > 0 ? formatWeight(val) : "—";
+          label.style.color = val > 0 ? "var(--sage)" : "var(--ink-muted)";
+        }
+      }
+      renderSummary();
+    });
+
+    els.categoriesContainer.addEventListener("input", (e) => {
+      const input = e.target.closest(".survey-qty-input");
+      if (!input) return;
+      const raw = parseFloat(input.value);
+      const val = Number.isNaN(raw) || raw <= 0 ? 0 : Math.round(raw * 100) / 100;
+      if (val <= 0) delete quantities[input.dataset.id];
+      else quantities[input.dataset.id] = val;
+
+      const tr = input.closest("tr");
+      if (tr) {
+        tr.classList.toggle("is-selected", val > 0);
+        const label = tr.querySelector(".qty-chosen-label");
+        if (label) {
+          label.textContent = val > 0 ? formatWeight(val) : "—";
+          label.style.color = val > 0 ? "var(--sage)" : "var(--ink-muted)";
+        }
+      }
+      renderSummary();
+    });
+
+    els.autofillBtn.addEventListener("click", () => {
+      const size = getCustomer().familySize;
+      const scale = size / 4;
+      products.forEach((p) => {
+        const val = Math.round((p.defaultQty4 * scale) / 0.05) * 0.05;
+        const clean = Math.round(val * 100) / 100;
+        if (clean >= 0.05) quantities[p.id] = clean;
+      });
+      renderSurveyTable();
+      renderSummary();
+    });
+
+    if (els.addCustomBtn) {
+      els.addCustomBtn.addEventListener("click", () => addCustomProduct(false));
+    }
+
+    [els.customName, els.customQty].forEach((input) => {
+      if (!input) return;
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          addCustomProduct(false);
+        }
+      });
+    });
+
+    if (els.customList) {
+      els.customList.addEventListener("click", (e) => {
+        const removeBtn = e.target.closest("button[data-remove-custom]");
+        if (removeBtn) {
+          const id = removeBtn.dataset.removeCustom;
+          const idx = customProducts.findIndex((cp) => cp.id === id);
+          if (idx !== -1) customProducts.splice(idx, 1);
+          renderCustomProducts();
+          renderSummary();
+          return;
+        }
+
+        const stepBtn = e.target.closest("button[data-custom-step]");
+        if (!stepBtn) return;
+        const id = stepBtn.dataset.id;
+        const item = customProducts.find((cp) => cp.id === id);
+        if (!item) return;
+        const cur = Number(item.qty || 0);
+        const next = stepBtn.dataset.customStep === "inc" ? cur + 0.05 : cur - 0.05;
+        const val = Math.max(0, Math.round(next * 100) / 100);
+        item.qty = val;
+
+        const tr = stepBtn.closest("tr");
+        if (tr) {
+          tr.classList.toggle("is-selected", val > 0);
+          const input = tr.querySelector(".custom-qty-input");
+          if (input) input.value = val;
+          const label = tr.querySelector(".qty-chosen-label");
+          if (label) {
+            label.textContent = val > 0 ? formatWeight(val) : "—";
+            label.style.color = val > 0 ? "var(--sage)" : "var(--ink-muted)";
+          }
+        }
+        renderSummary();
+      });
+
+      els.customList.addEventListener("input", (e) => {
+        const input = e.target.closest(".custom-qty-input");
+        if (!input) return;
+        const item = customProducts.find((cp) => cp.id === input.dataset.id);
+        if (!item) return;
+        const raw = parseFloat(input.value);
+        const val = Number.isNaN(raw) || raw <= 0 ? 0 : Math.round(raw * 100) / 100;
+        item.qty = val;
+
+        const tr = input.closest("tr");
+        if (tr) {
+          tr.classList.toggle("is-selected", val > 0);
+          const label = tr.querySelector(".qty-chosen-label");
+          if (label) {
+            label.textContent = val > 0 ? formatWeight(val) : "—";
+            label.style.color = val > 0 ? "var(--sage)" : "var(--ink-muted)";
+          }
+        }
+        renderSummary();
+      });
+    }
+
+    els.clearBtn.addEventListener("click", () => {
+      Object.keys(quantities).forEach((k) => delete quantities[k]);
+      customProducts.length = 0;
+      if (els.customName) els.customName.value = "";
+      if (els.customQty) els.customQty.value = "";
+      if (els.customError) els.customError.hidden = true;
+      els.statusMsg.hidden = true;
+      renderSurveyTable();
+      renderCustomProducts();
+      renderSummary();
+    });
+
+    if (els.submitDbBtn) {
+      els.submitDbBtn.addEventListener("click", async () => {
+        commitPendingCustomProduct();
+        const c = getCustomer();
+        if (!c.name || !c.phone || !c.address || !c.location) {
+          document.getElementById("survey-form").reportValidity();
+          els.name.scrollIntoView({ behavior: "smooth", block: "center" });
+          return;
+        }
+
+        const items = getAllSelectedItems().map((e) => ({
+          id: e.p.id,
+          name: e.p.name,
+          category: e.p.category,
+          qtyKg: e.qty
+        }));
+
+        if (items.length === 0) return;
+
+        els.submitDbBtn.disabled = true;
+        els.submitDbBtn.textContent = "Submitting...";
+        try {
+          const res = await fetch("/api/submissions", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ ...c, items })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || "Submission failed");
+
+          await sendToGoogleSheet({ ...c, items });
+          els.statusMsg.hidden = false;
+          els.statusMsg.innerHTML = `<strong>Saved to Master Purchase Database (Submission #${data.submissionId})${googleSheetWebhookUrl ? " &amp; Google Sheet" : ""}!</strong> All quantities from <strong>${c.name}</strong> have been added to the Master Qty List.`;
+        } catch (err) {
+          els.statusMsg.hidden = false;
+          els.statusMsg.innerHTML = `<span style="color: var(--danger);"><strong>Could not save:</strong> ${err.message}</span>`;
+        } finally {
+          els.submitDbBtn.disabled = false;
+          els.submitDbBtn.textContent = "Submit Survey to Database";
+        }
+      });
+    }
+
+    els.sendWaBtn.addEventListener("click", async () => {
+      const c = getCustomer();
+      const text = buildWhatsAppText();
+      if (!text) return;
+
+      // Auto-save to SQLite database & Google Sheet if family details are filled
+      if (c.name && c.phone && c.address && c.location) {
+        const items = getAllSelectedItems().map((e) => ({
+          id: e.p.id,
+          name: e.p.name,
+          category: e.p.category,
+          qtyKg: e.qty
+        }));
+        sendToGoogleSheet({ ...c, items });
+        try {
+          const res = await fetch("/api/submissions", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ ...c, items })
+          });
+          const data = await res.json();
+          if (res.ok) {
+            els.statusMsg.hidden = false;
+            els.statusMsg.innerHTML = `<strong>Saved (#${data.submissionId}) &amp; opening WhatsApp!</strong>`;
+          }
+        } catch {
+          // Proceed to WhatsApp even if offline
+        }
+      }
+
+      const waBase = whatsappPhone ? `https://wa.me/${whatsappPhone}` : "https://wa.me/";
+      window.open(`${waBase}?text=${encodeURIComponent(text)}`, "_blank");
+    });
+
+    els.copyWaBtn.addEventListener("click", async () => {
+      const text = buildWhatsAppText();
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        els.statusMsg.hidden = false;
+        els.statusMsg.innerHTML = `<strong>Copied!</strong> Paste this requirement message into WhatsApp.`;
+      } catch {
+        window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
+      }
+    });
+
+    els.printBtn.addEventListener("click", () => window.print());
+
+    window.addEventListener("storage", (e) => {
+      if (e.key === VGroStore.KEYS.CATALOG) {
+        loadProducts();
+        renderSurveyTable();
+        renderSummary();
+      }
+    });
+  }
+
+  async function loadProductsFromServer() {
+    try {
+      const res = await fetch("/api/catalog");
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data.settings) {
+        VGroStore.saveSettings(data.settings);
+        if (typeof data.settings.whatsappPhone === "string") {
+          whatsappPhone = data.settings.whatsappPhone.replace(/\D/g, "");
+        }
+        if (typeof data.settings.googleSheetWebhookUrl === "string") {
+          googleSheetWebhookUrl = data.settings.googleSheetWebhookUrl.trim();
+        }
+      }
+      if (Array.isArray(data.products) && data.products.length > 0) {
+        VGroStore.saveCatalog(data.products);
+        loadProducts();
+        renderSurveyTable();
+        renderSummary();
+      }
+    } catch {
+      // Fallback to localStorage/defaults
+    }
+  }
+
+  function init() {
+    loadProducts();
+    renderCustomerBanner();
+    renderSurveyTable();
+    renderSummary();
+    bindEvents();
+    loadProductsFromServer();
+  }
+
+  init();
+})();
+
+
+  if (window.location.protocol === "file:") {
+    var dbBtn = document.getElementById("s-submit-db-btn");
+    if (dbBtn) dbBtn.style.display = "none";
+    var nav = document.querySelector(".main-nav");
+    if (nav) nav.style.display = "none";
+  }
+
+  </script>
+</body>
+</html>
