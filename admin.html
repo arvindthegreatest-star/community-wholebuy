@@ -301,63 +301,160 @@
         <div class="admin-status-bar" id="admin-status-bar" hidden></div>
       </section>
 
-      <!-- Master Purchase List (Aggregated from SQLite Database) -->
+      <!-- Master Purchase List & Community Database -->
       <section class="form-card" style="margin-top: 1.75rem;" id="master-list-section">
         <div class="form-card__header form-card__header--wrap">
           <div>
-            <h3>Master Purchase List (Community Database)</h3>
-            <p>Combined quantities across all submitted family survey forms—showing total stock to purchase from mills.</p>
+            <h3>Community Database, Submissions &amp; Dashboard</h3>
+            <p>View analytics &amp; averages per ingredient, aggregated mill purchase quantities, and all chronological form submissions.</p>
           </div>
           <div class="admin-actions-row">
             <label class="btn btn-secondary btn-sm" for="upload-response-json" style="cursor: pointer;">Upload Family Response (.json)</label>
             <input type="file" id="upload-response-json" accept="application/json" hidden />
-            <button type="button" class="btn btn-secondary btn-sm" id="refresh-master-btn">Refresh Master List</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="refresh-master-btn">Refresh Data</button>
             <button type="button" class="btn btn-primary btn-sm" id="download-master-csv-btn">Download Master CSV</button>
           </div>
         </div>
 
-        <div class="live-bar-summary" style="margin-bottom: 1rem; color: var(--ink-primary);">
-          <span>Families Submitted: <strong id="master-sub-count">0</strong></span>
-          <span>Products Requested: <strong id="master-prod-count">0</strong></span>
-          <span>Total Master Weight: <strong id="master-total-kg" class="mono">0 kg</strong></span>
-          <span>Est. Mill Cost: <strong id="master-mill-cost" class="mono">₹0</strong></span>
+        <div class="category-tabs" id="admin-db-tabs" style="margin-bottom: 1.15rem;">
+          <button type="button" class="tab-btn is-active" data-admin-tab="dashboard">Dashboard &amp; Averages</button>
+          <button type="button" class="tab-btn" data-admin-tab="master">Master Purchase List</button>
+          <button type="button" class="tab-btn" data-admin-tab="submissions" id="admin-tab-subs-btn">All Submissions (0)</button>
         </div>
 
-        <div class="admin-table-wrap">
-          <table class="admin-table" aria-label="Master purchase quantity list">
-            <thead>
-              <tr>
-                <th style="width: 44px;">#</th>
-                <th>Product Name</th>
-                <th>Category</th>
-                <th style="text-align: right; width: 100px;">Families</th>
-                <th style="text-align: right; width: 170px;">Master Qty Needed</th>
-                <th style="text-align: right; width: 120px;">Mill ₹/kg</th>
-                <th style="text-align: right; width: 130px;">Est. Mill Cost</th>
-              </tr>
-            </thead>
-            <tbody id="master-tbody"></tbody>
-          </table>
+        <!-- Sub-Tab 1: Analytics Dashboard & Avg Qty Per Ingredient -->
+        <div id="admin-panel-dashboard">
+          <div class="kpi-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 0.75rem; margin-bottom: 1.25rem;">
+            <div class="step-card" style="padding: 0.9rem;">
+              <span class="step-number">Total Submissions</span>
+              <strong id="dash-total-subs" class="mono" style="font-size: 1.35rem; display: block; margin-top: 0.25rem;">0</strong>
+              <span id="dash-total-people" style="font-size: 0.8rem; color: var(--ink-muted);">0 people covered</span>
+            </div>
+            <div class="step-card" style="padding: 0.9rem;">
+              <span class="step-number">Total Basket Weight</span>
+              <strong id="dash-total-weight" class="mono" style="font-size: 1.35rem; display: block; margin-top: 0.25rem;">0 kg</strong>
+              <span id="dash-avg-weight" style="font-size: 0.8rem; color: var(--ink-muted);">Avg: 0 kg / family</span>
+            </div>
+            <div class="step-card" style="padding: 0.9rem;">
+              <span class="step-number">Total Basket Value (Mill)</span>
+              <strong id="dash-total-mill-value" class="mono" style="font-size: 1.35rem; display: block; margin-top: 0.25rem; color: var(--sage);">₹0</strong>
+              <span id="dash-avg-basket-value" style="font-size: 0.8rem; color: var(--ink-muted);">Avg: ₹0 / family</span>
+            </div>
+            <div class="step-card" style="padding: 0.9rem;">
+              <span class="step-number">Retail Value &amp; Savings</span>
+              <strong id="dash-total-retail-value" class="mono" style="font-size: 1.35rem; display: block; margin-top: 0.25rem;">₹0</strong>
+              <span id="dash-total-savings" style="font-size: 0.8rem; color: var(--sage); font-weight: 700;">Saved: ₹0 (0%)</span>
+            </div>
+          </div>
+
+          <h4 style="margin-bottom: 0.6rem;">Average Order by Family Size</h4>
+          <div class="admin-table-wrap" style="margin-bottom: 1.5rem;">
+            <table class="admin-table" aria-label="Average order classified by family size">
+              <thead>
+                <tr>
+                  <th>Family Size Group</th>
+                  <th style="text-align: right;">Families</th>
+                  <th style="text-align: right;">Total People</th>
+                  <th style="text-align: right;">Avg. Items / Order</th>
+                  <th style="text-align: right;">Avg. Order Weight</th>
+                  <th style="text-align: right;">Avg. Per Person</th>
+                  <th style="text-align: right;">Avg. Basket Value (Mill)</th>
+                  <th style="text-align: right;">Avg. Reported Spend</th>
+                </tr>
+              </thead>
+              <tbody id="dash-family-size-tbody"></tbody>
+            </table>
+          </div>
+
+          <h4 style="margin-bottom: 0.6rem;">Breakdown by Product Category</h4>
+          <div class="admin-table-wrap" style="margin-bottom: 1.5rem;">
+            <table class="admin-table" aria-label="Breakdown by product category">
+              <thead>
+                <tr>
+                  <th>Category</th>
+                  <th style="text-align: right;">Products</th>
+                  <th style="text-align: right;">Total Qty</th>
+                  <th style="text-align: right;">Share of Weight</th>
+                  <th style="text-align: right;">Total Mill Value</th>
+                  <th style="text-align: right;">Est. Savings</th>
+                </tr>
+              </thead>
+              <tbody id="dash-category-tbody"></tbody>
+            </table>
+          </div>
+
+          <h4 style="margin-bottom: 0.6rem;">Average Quantity &amp; Basket Value per Ingredient</h4>
+          <div class="admin-table-wrap">
+            <table class="admin-table" aria-label="Average quantity per ingredient">
+              <thead>
+                <tr>
+                  <th style="width: 44px;">#</th>
+                  <th>Ingredient</th>
+                  <th>Category</th>
+                  <th style="text-align: right;">Families</th>
+                  <th style="text-align: right;">Total Qty</th>
+                  <th style="text-align: right;">Avg / Requesting Family</th>
+                  <th style="text-align: right;">Avg / All Families</th>
+                  <th style="text-align: right;">Mill ₹/kg</th>
+                  <th style="text-align: right;">Total Mill Value</th>
+                  <th style="text-align: right;">Est. Savings</th>
+                </tr>
+              </thead>
+              <tbody id="dash-ingredients-tbody"></tbody>
+            </table>
+          </div>
         </div>
 
-        <h4 style="margin-top: 1.5rem; margin-bottom: 0.75rem;">Submitted Family Survey Forms</h4>
-        <div class="admin-table-wrap">
-          <table class="admin-table" aria-label="Submitted family survey forms">
-            <thead>
-              <tr>
-                <th style="width: 56px;">ID</th>
-                <th>Family Name</th>
-                <th>Phone</th>
-                <th>Location</th>
-                <th>Current Grocer</th>
-                <th style="text-align: right;">Avg. Spend</th>
-                <th style="text-align: right;">Family Size</th>
-                <th style="text-align: right;">Total Qty</th>
-                <th style="width: 70px;">Remove</th>
-              </tr>
-            </thead>
-            <tbody id="submissions-tbody"></tbody>
-          </table>
+        <!-- Sub-Tab 2: Master Purchase List -->
+        <div id="admin-panel-master" hidden>
+          <div class="live-bar-summary" style="margin-bottom: 1rem; color: var(--ink-primary);">
+            <span>Families Submitted: <strong id="master-sub-count">0</strong></span>
+            <span>Products Requested: <strong id="master-prod-count">0</strong></span>
+            <span>Total Master Weight: <strong id="master-total-kg" class="mono">0 kg</strong></span>
+            <span>Est. Mill Cost: <strong id="master-mill-cost" class="mono">₹0</strong></span>
+          </div>
+
+          <div class="admin-table-wrap">
+            <table class="admin-table" aria-label="Master purchase quantity list">
+              <thead>
+                <tr>
+                  <th style="width: 44px;">#</th>
+                  <th>Product Name</th>
+                  <th>Category</th>
+                  <th style="text-align: right; width: 100px;">Families</th>
+                  <th style="text-align: right; width: 170px;">Master Qty Needed</th>
+                  <th style="text-align: right; width: 120px;">Mill ₹/kg</th>
+                  <th style="text-align: right; width: 130px;">Est. Mill Cost</th>
+                </tr>
+              </thead>
+              <tbody id="master-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Sub-Tab 3: All Submissions (Chronological Form IDs) -->
+        <div id="admin-panel-submissions" hidden>
+          <div class="admin-table-wrap">
+            <table class="admin-table" aria-label="Submitted family survey forms">
+              <thead>
+                <tr>
+                  <th style="width: 105px;">Form ID</th>
+                  <th style="width: 145px;">Submitted</th>
+                  <th>Family Name</th>
+                  <th>Phone</th>
+                  <th>Location</th>
+                  <th>Current Grocer</th>
+                  <th style="text-align: right;">Avg. Spend</th>
+                  <th style="text-align: right;">Family Size</th>
+                  <th style="text-align: right;">Items</th>
+                  <th style="text-align: right;">Total Qty</th>
+                  <th style="text-align: right;">Est. Basket Value</th>
+                  <th style="width: 70px;">Remove</th>
+                </tr>
+              </thead>
+              <tbody id="submissions-tbody"></tbody>
+            </table>
+          </div>
         </div>
       </section>
     </div>

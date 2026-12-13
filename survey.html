@@ -61,7 +61,7 @@
       background: #f6faf7;
     }
     .survey-qty-input {
-      width: 105px;
+      width: 90px;
       height: 36px;
       padding: 0 0.55rem;
       border: 1px solid var(--border-strong);
@@ -70,6 +70,24 @@
       font-weight: 600;
       text-align: right;
       background: var(--bg-page);
+    }
+    .qty-preset-btn {
+      height: 36px;
+      padding: 0 0.45rem;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      background: var(--bg-alt);
+      color: var(--ink-primary);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .qty-preset-btn:hover {
+      border-color: var(--sage);
+      color: var(--sage);
+      background: var(--sage-soft);
     }
     .custom-products-box {
       margin-top: 1.5rem;
@@ -154,7 +172,7 @@
         </p>
         <p style="color: var(--ink-secondary); max-width: 68ch;">
           Fill in your family details and use <strong>− / +</strong> (50 g steps) or type your <strong>Monthly Required Quantity (kg)</strong>.
-          When done, click <strong>Send on WhatsApp</strong> to share your monthly requirement with the community pool.
+          When done, click <strong>Submit Form</strong> to submit your monthly requirement to the community pool.
         </p>
       </div>
 
@@ -286,25 +304,25 @@
               <span>Selected Items: <strong id="s-bar-count">0</strong></span>
               <span>Total Weight: <strong id="s-bar-weight" class="mono">0 kg</strong></span>
             </div>
-            <a href="#survey-summary" class="btn btn-primary">Review &amp; Send on WhatsApp ↓</a>
+            <a href="#survey-summary" class="btn btn-primary">Review &amp; Submit Form ↓</a>
           </div>
         </div>
       </form>
 
-      <!-- Step 3: Live Requirement Summary & WhatsApp Submission (No Prices) -->
+      <!-- Step 3: Live Requirement Summary & Submission (No Prices) -->
       <section id="survey-summary" style="margin-top: 2rem;">
         <div class="section-header section-header--row no-print">
           <div>
-            <span class="eyebrow">Step 3 · Review &amp; Send</span>
+            <span class="eyebrow">Step 3 · Review &amp; Submit</span>
             <h2>Your Monthly Requirement Summary</h2>
           </div>
           <div class="price-list-actions">
-            <button type="button" class="btn btn-primary btn-sm" id="s-submit-db-btn">Submit Survey to Database</button>
-            <button type="button" class="btn btn-secondary btn-sm" id="s-send-wa-btn">Send on WhatsApp</button>
-            <button type="button" class="btn btn-secondary btn-sm" id="s-copy-wa-btn">Copy WhatsApp Msg</button>
+            <button type="button" class="btn btn-primary btn-sm" id="s-submit-db-btn">Submit Form</button>
             <button type="button" class="btn btn-secondary btn-sm" id="s-print-btn">Print / Save PDF</button>
           </div>
         </div>
+
+        <div id="s-status-msg" class="order-confirmation" style="margin-bottom: 1rem; font-size: 0.96rem;" hidden></div>
 
         <div class="pricelist-sheet">
           <div class="pricelist-customer-banner">
@@ -337,8 +355,6 @@
             <p><strong>No quantities entered yet.</strong></p>
             <p>Enter your Monthly Required Qty (kg) in the table above or click <strong>Auto-Fill</strong>.</p>
           </div>
-
-          <div id="s-status-msg" class="order-confirmation" hidden></div>
         </div>
       </section>
     </div>

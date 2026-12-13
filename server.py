@@ -97,7 +97,8 @@ class VGroHandler(SimpleHTTPRequestHandler):
                         MAX(product_name) AS product_name,
                         MAX(category) AS category,
                         COUNT(DISTINCT submission_id) AS family_count,
-                        ROUND(SUM(qty_kg), 3) AS total_qty_kg
+                        ROUND(SUM(qty_kg), 3) AS total_qty_kg,
+                        ROUND(AVG(qty_kg), 3) AS avg_qty_kg
                     FROM submission_items
                     GROUP BY product_id
                     ORDER BY total_qty_kg DESC, product_name ASC
@@ -122,12 +123,17 @@ class VGroHandler(SimpleHTTPRequestHandler):
                     FROM submissions s
                     LEFT JOIN submission_items i ON i.submission_id = s.id
                     GROUP BY s.id
-                    ORDER BY s.id DESC
+                    ORDER BY s.id ASC
                     """
                 ).fetchall()
 
+                sub_items_rows = conn.execute(
+                    "SELECT submission_id, product_id, qty_kg FROM submission_items"
+                ).fetchall()
+
             master_items = [dict(r) for r in master_rows]
-            submissions = [dict(r) for r in subs_rows]
+            submissions = [{**dict(r), "form_id": f"VGRO-{int(r['id']):04d}"} for r in subs_rows]
+            submission_items = [dict(r) for r in sub_items_rows]
             total_weight = round(sum(item["total_qty_kg"] for item in master_items), 3)
 
             return self.send_json(
@@ -137,6 +143,7 @@ class VGroHandler(SimpleHTTPRequestHandler):
                     "totalWeightKg": total_weight,
                     "masterItems": master_items,
                     "submissions": submissions,
+                    "submissionItems": submission_items,
                 },
             )
 
@@ -197,7 +204,7 @@ class VGroHandler(SimpleHTTPRequestHandler):
                     ],
                 )
 
-            return self.send_json(201, {"ok": True, "submissionId": sub_id})
+            return self.send_json(201, {"ok": True, "submissionId": sub_id, "formId": f"VGRO-{sub_id:04d}"})
 
         if parsed.path == "/api/submissions/clear":
             with get_db() as conn:

@@ -41,7 +41,23 @@
     masterTotalKg: document.getElementById("master-total-kg"),
     masterMillCost: document.getElementById("master-mill-cost"),
     masterTbody: document.getElementById("master-tbody"),
-    submissionsTbody: document.getElementById("submissions-tbody")
+    submissionsTbody: document.getElementById("submissions-tbody"),
+    adminDbTabs: document.getElementById("admin-db-tabs"),
+    tabSubsBtn: document.getElementById("admin-tab-subs-btn"),
+    panelDashboard: document.getElementById("admin-panel-dashboard"),
+    panelMaster: document.getElementById("admin-panel-master"),
+    panelSubmissions: document.getElementById("admin-panel-submissions"),
+    dashTotalSubs: document.getElementById("dash-total-subs"),
+    dashTotalPeople: document.getElementById("dash-total-people"),
+    dashTotalWeight: document.getElementById("dash-total-weight"),
+    dashAvgWeight: document.getElementById("dash-avg-weight"),
+    dashTotalMillValue: document.getElementById("dash-total-mill-value"),
+    dashAvgBasketValue: document.getElementById("dash-avg-basket-value"),
+    dashTotalRetailValue: document.getElementById("dash-total-retail-value"),
+    dashTotalSavings: document.getElementById("dash-total-savings"),
+    dashFamilySizeTbody: document.getElementById("dash-family-size-tbody"),
+    dashCategoryTbody: document.getElementById("dash-category-tbody"),
+    dashIngredientsTbody: document.getElementById("dash-ingredients-tbody")
   };
 
   let lastMasterData = { totalSubmissions: 0, totalWeightKg: 0, masterItems: [], submissions: [] };
@@ -1026,6 +1042,20 @@ updateSummary();
         showStatus(`Removed submission #${id} and recalculated Master Purchase List.`);
       });
     }
+
+    if (els.adminDbTabs) {
+      els.adminDbTabs.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-admin-tab]");
+        if (!btn) return;
+        const tab = btn.dataset.adminTab;
+        els.adminDbTabs.querySelectorAll("button[data-admin-tab]").forEach((b) => {
+          b.classList.toggle("is-active", b === btn);
+        });
+        if (els.panelDashboard) els.panelDashboard.hidden = tab !== "dashboard";
+        if (els.panelMaster) els.panelMaster.hidden = tab !== "master";
+        if (els.panelSubmissions) els.panelSubmissions.hidden = tab !== "submissions";
+      });
+    }
   }
 
   function formatWeight(kg) {
@@ -1047,15 +1077,24 @@ updateSummary();
       lastMasterData = data;
 
       let totalMillCost = 0;
+      let totalRetailCost = 0;
+      const totalSubs = Number(data.totalSubmissions || 0);
+
       if (data.masterItems.length === 0) {
         els.masterTbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color: var(--ink-muted); padding: 1.5rem;">No survey forms submitted yet. Submit a form on survey.html to build the Master Purchase List.</td></tr>`;
+        if (els.dashIngredientsTbody) {
+          els.dashIngredientsTbody.innerHTML = `<tr><td colspan="10" style="text-align:center; color: var(--ink-muted); padding: 1.5rem;">No survey data yet.</td></tr>`;
+        }
       } else {
         els.masterTbody.innerHTML = data.masterItems
           .map((item, idx) => {
             const match = products.find((p) => p.id === item.product_id);
             const millPrice = match ? Number(match.millPricePerKg) || 0 : 0;
+            const retailPrice = match ? Number(match.retailPricePerKg) || 0 : 0;
             const estCost = millPrice * item.total_qty_kg;
+            const estRetail = retailPrice * item.total_qty_kg;
             totalMillCost += estCost;
+            totalRetailCost += estRetail;
             return `
               <tr>
                 <td class="mono">${idx + 1}</td>
@@ -1069,34 +1108,182 @@ updateSummary();
             `;
           })
           .join("");
+
+        if (els.dashIngredientsTbody) {
+          els.dashIngredientsTbody.innerHTML = data.masterItems
+            .map((item, idx) => {
+              const match = products.find((p) => p.id === item.product_id);
+              const millPrice = match ? Number(match.millPricePerKg) || 0 : 0;
+              const retailPrice = match ? Number(match.retailPricePerKg) || 0 : 0;
+              const estCost = millPrice * item.total_qty_kg;
+              const estRetail = retailPrice * item.total_qty_kg;
+              const estSavings = Math.max(0, estRetail - estCost);
+              const avgReq = Number(item.avg_qty_kg ?? (item.family_count > 0 ? item.total_qty_kg / item.family_count : 0));
+              const avgAll = totalSubs > 0 ? item.total_qty_kg / totalSubs : 0;
+              return `
+                <tr>
+                  <td class="mono">${idx + 1}</td>
+                  <td><strong>${escapeAttr(item.product_name)}</strong></td>
+                  <td style="color: var(--ink-muted); font-size: 0.8rem;">${CATEGORY_LABELS[item.category] || item.category}</td>
+                  <td class="mono" style="text-align: right;">${item.family_count}</td>
+                  <td class="mono" style="text-align: right;"><strong>${formatWeight(item.total_qty_kg)}</strong></td>
+                  <td class="mono" style="text-align: right;">${formatWeight(avgReq)}</td>
+                  <td class="mono" style="text-align: right;">${formatWeight(avgAll)}</td>
+                  <td class="mono" style="text-align: right;">${millPrice > 0 ? formatMoney(millPrice) : "TBD"}</td>
+                  <td class="mono" style="text-align: right;"><strong>${formatMoney(estCost)}</strong></td>
+                  <td class="mono" style="text-align: right; color: var(--sage); font-weight: 700;">${estSavings > 0 ? formatMoney(estSavings) : "—"}</td>
+                </tr>
+              `;
+            })
+            .join("");
+        }
       }
 
-      els.masterSubCount.textContent = String(data.totalSubmissions);
+      els.masterSubCount.textContent = String(totalSubs);
       els.masterProdCount.textContent = String(data.masterItems.length);
       els.masterTotalKg.textContent = formatWeight(data.totalWeightKg);
       els.masterMillCost.textContent = formatMoney(totalMillCost);
+      if (els.tabSubsBtn) els.tabSubsBtn.textContent = `All Submissions (${totalSubs})`;
+
+      const totalPeople = (data.submissions || []).reduce((sum, s) => sum + (Number(s.family_size) || 0), 0);
+      const avgWeight = totalSubs > 0 ? Number(data.totalWeightKg || 0) / totalSubs : 0;
+      const avgBasketVal = totalSubs > 0 ? totalMillCost / totalSubs : 0;
+      const totalSavings = Math.max(0, totalRetailCost - totalMillCost);
+      const savingsPct = totalRetailCost > 0 ? Math.round((totalSavings / totalRetailCost) * 100) : 0;
+
+      if (els.dashTotalSubs) els.dashTotalSubs.textContent = String(totalSubs);
+      if (els.dashTotalPeople) els.dashTotalPeople.textContent = `${totalPeople} people covered`;
+      if (els.dashTotalWeight) els.dashTotalWeight.textContent = formatWeight(data.totalWeightKg || 0);
+      if (els.dashAvgWeight) els.dashAvgWeight.textContent = `Avg: ${formatWeight(avgWeight)} / family`;
+      if (els.dashTotalMillValue) els.dashTotalMillValue.textContent = formatMoney(totalMillCost);
+      if (els.dashAvgBasketValue) els.dashAvgBasketValue.textContent = `Avg: ${formatMoney(avgBasketVal)} / family`;
+      if (els.dashTotalRetailValue) els.dashTotalRetailValue.textContent = formatMoney(totalRetailCost);
+      if (els.dashTotalSavings) els.dashTotalSavings.textContent = `Saved: ${formatMoney(totalSavings)} (${savingsPct}%)`;
+
+      const basketValueBySub = {};
+      (data.submissionItems || []).forEach((it) => {
+        const match = products.find((p) => p.id === it.product_id);
+        const millPrice = match ? Number(match.millPricePerKg) || 0 : 0;
+        basketValueBySub[it.submission_id] = (basketValueBySub[it.submission_id] || 0) + millPrice * Number(it.qty_kg || 0);
+      });
+
+      if (els.dashFamilySizeTbody) {
+        const brackets = [
+          { label: "1–2 People (Singles & Couples)", test: (n) => n <= 2 },
+          { label: "3–4 People (Nuclear Family)", test: (n) => n >= 3 && n <= 4 },
+          { label: "5–6 People (Large Family)", test: (n) => n >= 5 && n <= 6 },
+          { label: "7+ People (Joint / Extended)", test: (n) => n >= 7 }
+        ];
+        const subsList = data.submissions || [];
+        if (subsList.length === 0) {
+          els.dashFamilySizeTbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color: var(--ink-muted); padding: 1.25rem;">No submissions yet.</td></tr>`;
+        } else {
+          els.dashFamilySizeTbody.innerHTML = brackets
+            .map((b) => {
+              const group = subsList.filter((s) => b.test(Number(s.family_size) || 4));
+              if (group.length === 0) {
+                return `
+                  <tr style="color: var(--ink-muted);">
+                    <td>${b.label}</td>
+                    <td class="mono" style="text-align: right;">0</td>
+                    <td class="mono" style="text-align: right;">0</td>
+                    <td class="mono" style="text-align: right;">—</td>
+                    <td class="mono" style="text-align: right;">—</td>
+                    <td class="mono" style="text-align: right;">—</td>
+                    <td class="mono" style="text-align: right;">—</td>
+                    <td class="mono" style="text-align: right;">—</td>
+                  </tr>
+                `;
+              }
+              const people = group.reduce((a, s) => a + (Number(s.family_size) || 0), 0);
+              const itemsSum = group.reduce((a, s) => a + (Number(s.item_count) || 0), 0);
+              const weightSum = group.reduce((a, s) => a + (Number(s.total_qty_kg) || 0), 0);
+              const basketSum = group.reduce((a, s) => a + (basketValueBySub[s.id] || 0), 0);
+              const spendReported = group.filter((s) => Number(s.avg_monthly_expense) > 0);
+              const avgSpend = spendReported.length
+                ? spendReported.reduce((a, s) => a + Number(s.avg_monthly_expense), 0) / spendReported.length
+                : 0;
+              return `
+                <tr>
+                  <td><strong>${b.label}</strong></td>
+                  <td class="mono" style="text-align: right;">${group.length}</td>
+                  <td class="mono" style="text-align: right;">${people}</td>
+                  <td class="mono" style="text-align: right;">${(itemsSum / group.length).toFixed(1)}</td>
+                  <td class="mono" style="text-align: right;"><strong>${formatWeight(weightSum / group.length)}</strong></td>
+                  <td class="mono" style="text-align: right;">${people > 0 ? formatWeight(weightSum / people) : "—"}</td>
+                  <td class="mono" style="text-align: right;"><strong>${formatMoney(basketSum / group.length)}</strong></td>
+                  <td class="mono" style="text-align: right;">${avgSpend > 0 ? formatMoney(avgSpend) : "—"}</td>
+                </tr>
+              `;
+            })
+            .join("");
+        }
+      }
+
+      if (els.dashCategoryTbody) {
+        if (data.masterItems.length === 0) {
+          els.dashCategoryTbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color: var(--ink-muted); padding: 1.25rem;">No category data yet.</td></tr>`;
+        } else {
+          const byCat = {};
+          data.masterItems.forEach((item) => {
+            const cat = item.category || "Other";
+            if (!byCat[cat]) byCat[cat] = { cat, count: 0, qty: 0, mill: 0, retail: 0 };
+            const match = products.find((p) => p.id === item.product_id);
+            const millPrice = match ? Number(match.millPricePerKg) || 0 : 0;
+            const retailPrice = match ? Number(match.retailPricePerKg) || 0 : 0;
+            byCat[cat].count += 1;
+            byCat[cat].qty += Number(item.total_qty_kg || 0);
+            byCat[cat].mill += millPrice * Number(item.total_qty_kg || 0);
+            byCat[cat].retail += retailPrice * Number(item.total_qty_kg || 0);
+          });
+          const totalWt = Number(data.totalWeightKg || 0);
+          els.dashCategoryTbody.innerHTML = Object.values(byCat)
+            .sort((a, b) => b.qty - a.qty)
+            .map((c) => {
+              const share = totalWt > 0 ? Math.round((c.qty / totalWt) * 1000) / 10 : 0;
+              const sav = Math.max(0, c.retail - c.mill);
+              return `
+                <tr>
+                  <td><strong>${escapeAttr(CATEGORY_LABELS[c.cat] || c.cat)}</strong></td>
+                  <td class="mono" style="text-align: right;">${c.count}</td>
+                  <td class="mono" style="text-align: right;"><strong>${formatWeight(c.qty)}</strong></td>
+                  <td class="mono" style="text-align: right;">${share}%</td>
+                  <td class="mono" style="text-align: right;"><strong>${formatMoney(c.mill)}</strong></td>
+                  <td class="mono" style="text-align: right; color: var(--sage); font-weight: 700;">${sav > 0 ? formatMoney(sav) : "—"}</td>
+                </tr>
+              `;
+            })
+            .join("");
+        }
+      }
 
       if (data.submissions.length === 0) {
-        els.submissionsTbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color: var(--ink-muted); padding: 1.25rem;">No family submissions recorded yet.</td></tr>`;
+        els.submissionsTbody.innerHTML = `<tr><td colspan="12" style="text-align:center; color: var(--ink-muted); padding: 1.25rem;">No family submissions recorded yet.</td></tr>`;
       } else {
         els.submissionsTbody.innerHTML = data.submissions
-          .map(
-            (s) => `
+          .map((s) => {
+            const formId = s.form_id || `VGRO-${String(s.id).padStart(4, "0")}`;
+            const subDate = s.submitted_at ? new Date(s.submitted_at).toLocaleString("en-IN", { dateStyle: "short", timeStyle: "short" }) : "—";
+            const basketVal = basketValueBySub[s.id] || 0;
+            return `
             <tr>
-              <td class="mono">#${s.id}</td>
+              <td class="mono"><strong>${escapeAttr(formId)}</strong></td>
+              <td style="font-size: 0.8rem; color: var(--ink-muted);">${escapeAttr(subDate)}</td>
               <td><strong>${escapeAttr(s.customer_name)}</strong></td>
               <td>${escapeAttr(s.phone)}</td>
               <td>${escapeAttr(s.location)}</td>
               <td>${escapeAttr(s.current_grocer || "—")}</td>
               <td class="mono" style="text-align: right;">${Number(s.avg_monthly_expense) > 0 ? formatMoney(Number(s.avg_monthly_expense)) : "—"}</td>
               <td class="mono" style="text-align: right;">${s.family_size}</td>
+              <td class="mono" style="text-align: right;">${s.item_count || 0}</td>
               <td class="mono" style="text-align: right;"><strong>${formatWeight(s.total_qty_kg)}</strong></td>
+              <td class="mono" style="text-align: right;"><strong>${formatMoney(basketVal)}</strong></td>
               <td>
                 <button type="button" class="btn btn-danger-outline btn-sm" data-del-sub="${s.id}" title="Delete submission">✕</button>
               </td>
             </tr>
-          `
-          )
+          `;
+          })
           .join("");
       }
     } catch {

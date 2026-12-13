@@ -1,5 +1,11 @@
 __pycache__/
 *.pyc
 *.zip
+dist/
+.vercel/
+node_modules/
 vgro_survey.db
 .DS_Store
+
+.vercel
+.env*

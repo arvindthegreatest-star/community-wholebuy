@@ -1,6 +1,5 @@
 (() => {
   let products = [];
-  let whatsappPhone = (VGroStore.getSettings().whatsappPhone || "").replace(/\D/g, "");
   let googleSheetWebhookUrl = (VGroStore.getSettings().googleSheetWebhookUrl || "").trim();
   let activeCategory = "all";
   let searchQuery = "";
@@ -39,8 +38,6 @@
     plTfoot: document.getElementById("s-pl-tfoot"),
     plEmpty: document.getElementById("s-pl-empty"),
     submitDbBtn: document.getElementById("s-submit-db-btn"),
-    sendWaBtn: document.getElementById("s-send-wa-btn"),
-    copyWaBtn: document.getElementById("s-copy-wa-btn"),
     printBtn: document.getElementById("s-print-btn"),
     statusMsg: document.getElementById("s-status-msg")
   };
@@ -112,8 +109,8 @@
           <tr class="${qty > 0 ? "is-selected" : ""}">
             <td class="mono" style="width: 48px;">${idx + 1}</td>
             <td><strong>${safeName}</strong></td>
-            <td class="num" style="width: 340px;">
-              <div style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 0.4rem;">
+            <td class="num" style="width: 430px;">
+              <div style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 0.35rem; flex-wrap: nowrap;">
                 <button type="button" class="qty-btn" data-custom-step="dec" data-id="${escapeHtml(cp.id)}" aria-label="Decrease 50g for ${safeName}">−</button>
                 <input
                   type="number"
@@ -126,6 +123,8 @@
                   aria-label="Monthly required quantity in kg for ${safeName}"
                 />
                 <button type="button" class="qty-btn" data-custom-step="inc" data-id="${escapeHtml(cp.id)}" aria-label="Increase 50g for ${safeName}">+</button>
+                <button type="button" class="qty-preset-btn" data-custom-add="0.5" data-id="${escapeHtml(cp.id)}" aria-label="Add 500g for ${safeName}">+500g</button>
+                <button type="button" class="qty-preset-btn" data-custom-add="1" data-id="${escapeHtml(cp.id)}" aria-label="Add 1kg for ${safeName}">+1kg</button>
                 <span class="qty-chosen-label" style="min-width: 58px; text-align: left; font-weight: 700; color: ${qty > 0 ? "var(--sage)" : "var(--ink-muted)"};">
                   ${qty > 0 ? formatWeight(qty) : "—"}
                 </span>
@@ -144,7 +143,7 @@
             <tr>
               <th style="width: 48px;">#</th>
               <th>Added Product</th>
-              <th class="num" style="width: 340px;">Monthly Required Qty (kg)</th>
+              <th class="num" style="width: 430px;">Monthly Required Qty (kg)</th>
             </tr>
           </thead>
           <tbody>${rowsHtml}</tbody>
@@ -248,8 +247,8 @@
               <tr class="${qty > 0 ? "is-selected" : ""}">
                 <td class="mono" style="width: 48px;">${idx + 1}</td>
                 <td><strong>${p.name}</strong></td>
-                <td class="num" style="width: 310px;">
-                  <div style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 0.4rem;">
+                <td class="num" style="width: 400px;">
+                  <div style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 0.35rem; flex-wrap: nowrap;">
                     <button type="button" class="qty-btn" data-step="dec" data-id="${p.id}" aria-label="Decrease 50g for ${p.name}">−</button>
                     <input
                       type="number"
@@ -262,6 +261,8 @@
                       aria-label="Monthly required quantity in kg for ${p.name}"
                     />
                     <button type="button" class="qty-btn" data-step="inc" data-id="${p.id}" aria-label="Increase 50g for ${p.name}">+</button>
+                    <button type="button" class="qty-preset-btn" data-add="0.5" data-id="${p.id}" aria-label="Add 500g for ${p.name}">+500g</button>
+                    <button type="button" class="qty-preset-btn" data-add="1" data-id="${p.id}" aria-label="Add 1kg for ${p.name}">+1kg</button>
                     <span class="qty-chosen-label" style="min-width: 58px; text-align: left; font-weight: 700; color: ${qty > 0 ? "var(--sage)" : "var(--ink-muted)"};">
                       ${qty > 0 ? formatWeight(qty) : "—"}
                     </span>
@@ -284,7 +285,7 @@
                   <tr>
                     <th style="width: 48px;">#</th>
                     <th>Product Name</th>
-                    <th class="num" style="width: 310px;">Monthly Required Qty (kg)</th>
+                    <th class="num" style="width: 400px;">Monthly Required Qty (kg)</th>
                   </tr>
                 </thead>
                 <tbody>${rowsHtml}</tbody>
@@ -313,18 +314,14 @@
       els.plTableWrap.hidden = true;
       els.plEmpty.hidden = false;
       if (els.submitDbBtn) els.submitDbBtn.disabled = true;
-      els.sendWaBtn.disabled = true;
-      els.copyWaBtn.disabled = true;
-      els.printBtn.disabled = true;
+      if (els.printBtn) els.printBtn.disabled = true;
       return;
     }
 
     els.plTableWrap.hidden = false;
     els.plEmpty.hidden = true;
     if (els.submitDbBtn) els.submitDbBtn.disabled = false;
-    els.sendWaBtn.disabled = false;
-    els.copyWaBtn.disabled = false;
-    els.printBtn.disabled = false;
+    if (els.printBtn) els.printBtn.disabled = false;
 
     els.plTbody.innerHTML = selected
       .map(
@@ -345,43 +342,6 @@
         <td class="num" style="color: var(--sage); font-size: 1.05rem;">${formatWeight(totalWeight)}</td>
       </tr>
     `;
-  }
-
-  function buildWhatsAppText() {
-    commitPendingCustomProduct();
-    const c = getCustomer();
-    const selected = getAllSelectedItems();
-    if (selected.length === 0) return "";
-
-    let weight = 0;
-    const lines = selected.map((x, i) => {
-      weight += x.qty;
-      const tag = x.p.isCustom ? " _(New / Requested)_" : "";
-      return `${i + 1}. ${x.p.name}${tag} — *${formatWeight(x.qty)}*`;
-    });
-
-    const msg = [
-      `*VGRO MONTHLY REQUIREMENT SURVEY*`,
-      `--------------------------------`,
-      ``,
-      `*Family Details*`,
-      `• *Name:* ${c.name || "Not given"}`,
-      `• *Phone:* ${c.phone || "Not given"}`,
-      `• *Address:* ${c.address || "Not given"}`,
-      `• *Location:* ${c.location || "Not given"}`,
-      `• *Family Size:* ${c.familySize} ${c.familySize === 1 ? "person" : "people"}`,
-      c.currentGrocer ? `• *Current Grocer:* ${c.currentGrocer}` : null,
-      c.avgMonthlyExpense > 0 ? `• *Avg. Monthly Spend:* ₹${c.avgMonthlyExpense.toLocaleString("en-IN")}` : null,
-      ``,
-      `*Monthly Required Quantities*`,
-      ...lines,
-      ``,
-      `--------------------------------`,
-      `*Total Items:* ${selected.length}`,
-      `*Total Weight:* ${formatWeight(weight)}`,
-      c.notes ? `*Notes:* ${c.notes}` : null
-    ].filter((line) => line !== null);
-    return msg.join("\n");
   }
 
   async function sendToGoogleSheet(payload) {
@@ -418,11 +378,12 @@
     });
 
     els.categoriesContainer.addEventListener("click", (e) => {
-      const btn = e.target.closest("button[data-step]");
+      const btn = e.target.closest("button[data-step], button[data-add]");
       if (!btn) return;
       const id = btn.dataset.id;
       const cur = Number(quantities[id] || 0);
-      const next = btn.dataset.step === "inc" ? cur + 0.05 : cur - 0.05;
+      const delta = btn.dataset.add ? Number(btn.dataset.add) : (btn.dataset.step === "inc" ? 0.05 : -0.05);
+      const next = cur + delta;
       const val = Math.max(0, Math.round(next * 100) / 100);
       if (val <= 0) delete quantities[id];
       else quantities[id] = val;
@@ -499,13 +460,14 @@
           return;
         }
 
-        const stepBtn = e.target.closest("button[data-custom-step]");
+        const stepBtn = e.target.closest("button[data-custom-step], button[data-custom-add]");
         if (!stepBtn) return;
         const id = stepBtn.dataset.id;
         const item = customProducts.find((cp) => cp.id === id);
         if (!item) return;
         const cur = Number(item.qty || 0);
-        const next = stepBtn.dataset.customStep === "inc" ? cur + 0.05 : cur - 0.05;
+        const delta = stepBtn.dataset.customAdd ? Number(stepBtn.dataset.customAdd) : (stepBtn.dataset.customStep === "inc" ? 0.05 : -0.05);
+        const next = cur + delta;
         const val = Math.max(0, Math.round(next * 100) / 100);
         item.qty = val;
 
@@ -588,63 +550,20 @@
           if (!res.ok) throw new Error(data.error || "Submission failed");
 
           await sendToGoogleSheet({ ...c, items });
+          const formId = data.formId || `VGRO-${String(data.submissionId).padStart(4, "0")}`;
           els.statusMsg.hidden = false;
-          els.statusMsg.innerHTML = `<strong>Saved to Master Purchase Database (Submission #${data.submissionId})${googleSheetWebhookUrl ? " &amp; Google Sheet" : ""}!</strong> All quantities from <strong>${c.name}</strong> have been added to the Master Qty List.`;
+          els.statusMsg.innerHTML = `<strong>Form Submitted! Form ID: <span class="mono">${escapeHtml(formId)}</span></strong> — Thank you, <strong>${escapeHtml(c.name)}</strong>. Your monthly requirements have been saved.`;
+          els.statusMsg.scrollIntoView({ behavior: "smooth", block: "nearest" });
         } catch (err) {
           els.statusMsg.hidden = false;
-          els.statusMsg.innerHTML = `<span style="color: var(--danger);"><strong>Could not save:</strong> ${err.message}</span>`;
+          els.statusMsg.innerHTML = `<span style="color: var(--danger);"><strong>Could not submit:</strong> ${escapeHtml(err.message)}</span>`;
+          els.statusMsg.scrollIntoView({ behavior: "smooth", block: "nearest" });
         } finally {
           els.submitDbBtn.disabled = false;
-          els.submitDbBtn.textContent = "Submit Survey to Database";
+          els.submitDbBtn.textContent = "Submit Form";
         }
       });
     }
-
-    els.sendWaBtn.addEventListener("click", async () => {
-      const c = getCustomer();
-      const text = buildWhatsAppText();
-      if (!text) return;
-
-      // Auto-save to SQLite database & Google Sheet if family details are filled
-      if (c.name && c.phone && c.address && c.location) {
-        const items = getAllSelectedItems().map((e) => ({
-          id: e.p.id,
-          name: e.p.name,
-          category: e.p.category,
-          qtyKg: e.qty
-        }));
-        sendToGoogleSheet({ ...c, items });
-        try {
-          const res = await fetch("/api/submissions", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ ...c, items })
-          });
-          const data = await res.json();
-          if (res.ok) {
-            els.statusMsg.hidden = false;
-            els.statusMsg.innerHTML = `<strong>Saved (#${data.submissionId}) &amp; opening WhatsApp!</strong>`;
-          }
-        } catch {
-          // Proceed to WhatsApp even if offline
-        }
-      }
-
-      const waBase = whatsappPhone ? `https://wa.me/${whatsappPhone}` : "https://wa.me/";
-      window.open(`${waBase}?text=${encodeURIComponent(text)}`, "_blank");
-    });
-
-    els.copyWaBtn.addEventListener("click", async () => {
-      const text = buildWhatsAppText();
-      if (!text) return;
-      try {
-        await navigator.clipboard.writeText(text);
-        els.statusMsg.hidden = false;
-        els.statusMsg.innerHTML = `<strong>Copied!</strong> Paste this requirement message into WhatsApp.`;
-      } catch {
-        window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
-      }
-    });
 
     els.printBtn.addEventListener("click", () => window.print());
 
@@ -664,9 +583,6 @@
       const data = await res.json();
       if (data.settings) {
         VGroStore.saveSettings(data.settings);
-        if (typeof data.settings.whatsappPhone === "string") {
-          whatsappPhone = data.settings.whatsappPhone.replace(/\D/g, "");
-        }
         if (typeof data.settings.googleSheetWebhookUrl === "string") {
           googleSheetWebhookUrl = data.settings.googleSheetWebhookUrl.trim();
         }
