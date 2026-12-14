@@ -253,8 +253,8 @@
                 </div>
                 <div class="ration-row__pricing">
                   ${hasPrice
-                    ? `Mill <strong>${formatMoney(item.millPricePerKg)}</strong>/kg<br /><span>+ ₹${HANDLING_FEE_PER_KG} handling</span>`
-                    : `<span style="color: var(--ochre); font-weight: 600;">Price TBD (Set in Admin)</span>`
+                    ? `Mill <strong>${formatMoney(item.millPricePerKg)}</strong>/kg<br /><span>Retail ${formatMoney(item.retailPricePerKg)}/kg</span>`
+                    : `<span style="color: var(--ochre); font-weight: 600;">Price TBD</span>`
                   }
                 </div>
                 <div class="ration-row__qty">
@@ -352,9 +352,7 @@
               </td>
               <td class="num">${formatWeight(e.qtyKg)}</td>
               <td class="num">${formatMoney(e.product.millPricePerKg)}</td>
-              <td class="num">${formatMoney(e.millCost)}</td>
-              <td class="num">${formatMoney(e.handlingCost)}</td>
-              <td class="num"><strong>${formatMoney(e.lineTotal)}</strong></td>
+              <td class="num"><strong>${formatMoney(e.millCost)}</strong></td>
               <td class="num" style="color: var(--sage);">${formatMoney(e.savings)}</td>
             </tr>
           `;
@@ -366,9 +364,7 @@
           <td colspan="2"><strong>TOTAL BASKET (${entries.length} staples)</strong></td>
           <td class="num">${formatWeight(totalWeight)}</td>
           <td class="num">—</td>
-          <td class="num">${formatMoney(totalMill)}</td>
-          <td class="num">${formatMoney(totalHandling)}</td>
-          <td class="num" style="color: var(--sage); font-size: 1.05rem;">${formatMoney(totalPayable)}</td>
+          <td class="num" style="color: var(--sage); font-size: 1.05rem;">${formatMoney(totalMill)}</td>
           <td class="num" style="color: var(--sage);">${formatMoney(totalSavings)} saved</td>
         </tr>
       `;
@@ -388,7 +384,7 @@
       `;
       els.receiptWeight.textContent = "0 kg";
       els.receiptMill.textContent = "₹0";
-      els.receiptHandling.textContent = "₹0";
+      if (els.receiptHandling) els.receiptHandling.textContent = "₹0";
       els.receiptSavings.textContent = "₹0";
       els.receiptTotal.textContent = "₹0";
       els.confirmOrderBtn.disabled = true;
@@ -398,12 +394,12 @@
     els.confirmOrderBtn.disabled = false;
     els.basketItems.innerHTML = entries
       .map(
-        ({ product, qtyKg, millCost, handlingCost }) => `
+        ({ product, qtyKg, millCost }) => `
         <div class="basket-item">
           <div>
             <div class="basket-item__title">${product.name}</div>
             <div class="basket-item__meta">
-              ${formatWeight(qtyKg)} · Mill ${formatMoney(millCost)} + Handling ${formatMoney(handlingCost)}
+              ${formatWeight(qtyKg)} · Mill ${formatMoney(millCost)}
             </div>
           </div>
           <div class="basket-item__controls">
@@ -419,7 +415,7 @@
 
     els.receiptWeight.textContent = formatWeight(totals.totalWeight);
     els.receiptMill.textContent = formatMoney(totals.totalMill);
-    els.receiptHandling.textContent = formatMoney(totals.totalHandling);
+    if (els.receiptHandling) els.receiptHandling.textContent = formatMoney(totals.totalHandling);
     els.receiptSavings.textContent = formatMoney(totals.totalSavings);
     els.receiptTotal.textContent = formatMoney(totals.totalPayable);
   }
@@ -432,16 +428,15 @@
     const avgRetailPerKg = 148;
 
     const millCost = monthlyKg * avgMillPerKg;
-    const handlingCost = monthlyKg * HANDLING_FEE_PER_KG;
-    const totalCost = millCost + handlingCost;
+    const totalCost = millCost;
     const retailCost = monthlyKg * avgRetailPerKg;
     const annualSavings = Math.max(0, (retailCost - totalCost) * 12);
 
     els.familySizeDisplay.textContent = `${familySize} ${familySize === 1 ? "person" : "people"}`;
     els.monthlyKgDisplay.textContent = `${monthlyKg} kg / month`;
     els.calcRetail.textContent = formatMoney(retailCost);
-    els.calcMill.textContent = formatMoney(millCost);
-    els.calcHandling.textContent = formatMoney(handlingCost);
+    if (els.calcMill) els.calcMill.textContent = formatMoney(millCost);
+    if (els.calcHandling) els.calcHandling.textContent = "₹0";
     els.calcTotal.textContent = formatMoney(totalCost);
     els.calcAnnualSavings.textContent = `Saves ~${formatMoney(annualSavings)} per year`;
   }
@@ -488,7 +483,7 @@
       ...lines,
       ``,
       `Total Weight: ${formatWeight(totalWeight)}`,
-      `Total (Mill + ₹${HANDLING_FEE_PER_KG}/kg handling): *${formatMoney(totalPayable)}*`
+      `Estimated Mill Total: *${formatMoney(totalMill)}*`
     ];
     if (c.notes) header.push(`Notes: ${c.notes}`);
     return header.join("\n");
@@ -689,10 +684,10 @@
 
   async function syncFromServer() {
     try {
-      const res = await fetch("/api/catalog");
+      const res = await fetch("/api/catalog", { cache: "no-store" });
       if (!res.ok) return;
       const data = await res.json();
-      if (Array.isArray(data.products) && data.products.length > 0) {
+      if (Array.isArray(data.products)) {
         VGroStore.saveCatalog(data.products);
       }
       if (data.settings && typeof data.settings.handlingFeePerKg === "number") {

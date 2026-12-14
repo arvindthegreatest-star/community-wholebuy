@@ -3,7 +3,12 @@ import os
 import sqlite3
 from datetime import datetime, timezone
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
+
+
+def normalize_phone(phone):
+    digits = "".join(ch for ch in str(phone or "") if ch.isdigit())
+    return digits[-10:] if len(digits) > 10 else digits
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(BASE_DIR, "vgro_survey.db")
@@ -147,6 +152,51 @@ class VGroHandler(SimpleHTTPRequestHandler):
                 },
             )
 
+        if parsed.path == "/api/submissions":
+            qs = parse_qs(parsed.query)
+            norm = normalize_phone((qs.get("phone") or [""])[0])
+            if len(norm) < 7:
+                return self.send_json(400, {"error": "Valid phone number required."})
+            with get_db() as conn:
+                subs = conn.execute(
+                    "SELECT id, customer_name, phone, address, location, family_size, current_grocer, avg_monthly_expense, notes, submitted_at FROM submissions ORDER BY id ASC"
+                ).fetchall()
+                match = next((s for s in subs if normalize_phone(s["phone"]) == norm), None)
+                if not match:
+                    return self.send_json(200, {"found": False})
+                items = conn.execute(
+                    "SELECT product_id, product_name, category, qty_kg FROM submission_items WHERE submission_id = ? ORDER BY id ASC",
+                    (match["id"],),
+                ).fetchall()
+            return self.send_json(
+                200,
+                {
+                    "found": True,
+                    "submission": {
+                        "id": match["id"],
+                        "formId": f"VGRO-{int(match['id']):04d}",
+                        "name": match["customer_name"],
+                        "phone": match["phone"],
+                        "address": match["address"],
+                        "location": match["location"],
+                        "familySize": match["family_size"],
+                        "currentGrocer": match["current_grocer"] or "",
+                        "avgMonthlyExpense": float(match["avg_monthly_expense"] or 0),
+                        "notes": match["notes"] or "",
+                        "submittedAt": match["submitted_at"],
+                        "items": [
+                            {
+                                "id": it["product_id"],
+                                "name": it["product_name"],
+                                "category": it["category"],
+                                "qtyKg": float(it["qty_kg"] or 0),
+                            }
+                            for it in items
+                        ],
+                    },
+                },
+            )
+
         return super().do_GET()
 
     def do_POST(self):
@@ -178,15 +228,33 @@ class VGroHandler(SimpleHTTPRequestHandler):
                 return self.send_json(400, {"error": "Please enter quantity for at least one product."})
 
             now_iso = datetime.now(timezone.utc).isoformat()
+            norm = normalize_phone(phone)
+            updated = False
             with get_db() as conn:
-                cur = conn.execute(
-                    """
-                    INSERT INTO submissions (customer_name, phone, address, location, family_size, current_grocer, avg_monthly_expense, notes, submitted_at)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    """,
-                    (name, phone, address, location, family_size, current_grocer, avg_monthly_expense, notes, now_iso),
-                )
-                sub_id = cur.lastrowid
+                existing_subs = conn.execute("SELECT id, phone FROM submissions ORDER BY id ASC").fetchall()
+                match = next((s for s in existing_subs if len(norm) >= 7 and normalize_phone(s["phone"]) == norm), None)
+                if match:
+                    sub_id = match["id"]
+                    updated = True
+                    conn.execute(
+                        """
+                        UPDATE submissions
+                        SET customer_name = ?, phone = ?, address = ?, location = ?, family_size = ?,
+                            current_grocer = ?, avg_monthly_expense = ?, notes = ?, submitted_at = ?
+                        WHERE id = ?
+                        """,
+                        (name, phone, address, location, family_size, current_grocer, avg_monthly_expense, notes, now_iso, sub_id),
+                    )
+                    conn.execute("DELETE FROM submission_items WHERE submission_id = ?", (sub_id,))
+                else:
+                    cur = conn.execute(
+                        """
+                        INSERT INTO submissions (customer_name, phone, address, location, family_size, current_grocer, avg_monthly_expense, notes, submitted_at)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        """,
+                        (name, phone, address, location, family_size, current_grocer, avg_monthly_expense, notes, now_iso),
+                    )
+                    sub_id = cur.lastrowid
                 conn.executemany(
                     """
                     INSERT INTO submission_items (submission_id, product_id, product_name, category, qty_kg)
@@ -204,7 +272,7 @@ class VGroHandler(SimpleHTTPRequestHandler):
                     ],
                 )
 
-            return self.send_json(201, {"ok": True, "submissionId": sub_id, "formId": f"VGRO-{sub_id:04d}"})
+            return self.send_json(200 if updated else 201, {"ok": True, "updated": updated, "submissionId": sub_id, "formId": f"VGRO-{sub_id:04d}"})
 
         if parsed.path == "/api/submissions/clear":
             with get_db() as conn:

@@ -8,12 +8,6 @@
     name="description"
     content="VGro Community Wholebuy Groceries — Share your family's monthly required quantity for each kitchen essential."
   />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
-    rel="stylesheet"
-  />
   <link rel="stylesheet" href="css/styles.css" />
   <style>
     .survey-shell {
@@ -132,6 +126,74 @@
     .custom-products-list {
       margin-top: 1rem;
     }
+    @media (max-width: 720px) {
+      .survey-shell {
+        padding: 1.25rem 0 3rem;
+      }
+      .survey-table-wrap {
+        overflow-x: visible;
+      }
+      .survey-table,
+      .survey-table tbody {
+        display: block;
+        width: 100%;
+      }
+      .survey-table thead {
+        display: none;
+      }
+      .survey-table tr {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.75rem 0.7rem;
+        border-bottom: 1px solid var(--border);
+      }
+      .survey-table tr:last-child {
+        border-bottom: none;
+      }
+      .survey-table td {
+        display: block;
+        border: none;
+        padding: 0;
+        text-align: left !important;
+      }
+      .survey-table td:first-child {
+        width: auto !important;
+        font-size: 0.78rem;
+        color: var(--ink-muted);
+      }
+      .survey-table td:nth-child(2) {
+        flex: 1 1 calc(100% - 2.5rem);
+        font-size: 0.94rem;
+      }
+      .survey-table td.num {
+        width: 100% !important;
+        margin-top: 0.25rem;
+      }
+      .survey-table td.num > div {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        justify-content: flex-start !important;
+        align-items: center;
+        gap: 0.35rem !important;
+        width: 100%;
+      }
+      .survey-qty-input {
+        width: 72px;
+        height: 38px;
+      }
+      .qty-btn,
+      .qty-preset-btn {
+        height: 38px;
+      }
+      .custom-add-row .custom-name-field,
+      .custom-add-row .custom-qty-field,
+      .custom-add-row button {
+        flex: 1 1 100%;
+        width: 100%;
+      }
+    }
   </style>
 </head>
 <body>
@@ -151,7 +213,6 @@
       <nav class="main-nav" aria-label="Survey navigation">
         <a href="index.html">Home</a>
         <a href="survey.html" style="color: var(--sage); font-weight: 700;">Survey Form</a>
-        <a href="admin.html">Admin</a>
       </nav>
 
       <div class="header-actions">
@@ -184,19 +245,19 @@
         </p>
         <div class="steps-grid">
           <div class="step-card" style="padding: 1rem;">
-            <span class="step-number">01 · Mill Prices</span>
-            <h4 style="margin-bottom: 0.35rem; font-size: 1rem;">Zero Retail Markup</h4>
-            <p style="font-size: 0.86rem;">Families pay the exact wholesale mill-gate rate—typically 25%–40% below supermarket prices.</p>
+            <span class="step-number">01 · Last Saturday</span>
+            <h4 style="margin-bottom: 0.35rem; font-size: 1rem;">Fresh Prices Uploaded</h4>
+            <p style="font-size: 0.86rem;">Fresh wholesale mill-gate prices are uploaded on the last Saturday of every month.</p>
           </div>
           <div class="step-card" style="padding: 1rem;">
-            <span class="step-number">02 · Direct Sourcing</span>
-            <h4 style="margin-bottom: 0.35rem; font-size: 1rem;">Pooled Mill Orders</h4>
-            <p style="font-size: 0.86rem;">Combined neighborhood quantities meet wholesale sack minimums directly at paddy, dal, oil, and spice mills.</p>
+            <span class="step-number">02 · Until Month-End</span>
+            <h4 style="margin-bottom: 0.35rem; font-size: 1rem;">Orders Collected</h4>
+            <p style="font-size: 0.86rem;">Submit or update your family's monthly quantities up to the end of the month.</p>
           </div>
           <div class="step-card" style="padding: 1rem;">
-            <span class="step-number">03 · This Survey</span>
-            <h4 style="margin-bottom: 0.35rem; font-size: 1rem;">Plan Our Community Pool</h4>
-            <p style="font-size: 0.86rem;">Sharing your monthly quantities helps us size our bulk mill purchase—no payment or commitment required today.</p>
+            <span class="step-number">03 · First Weekend</span>
+            <h4 style="margin-bottom: 0.35rem; font-size: 1rem;">Area-Wise Dispatch</h4>
+            <p style="font-size: 0.86rem;">Pooled bulk orders are packed and dispatched area-wise in the first weekend of the month.</p>
           </div>
         </div>
       </section>
@@ -246,6 +307,8 @@
               <input type="text" id="s-notes" placeholder="e.g., Need 2 kg of Arisi Thippili if available" />
             </div>
           </div>
+
+          <div id="s-existing-banner" class="order-confirmation" style="margin-top: 1rem;" hidden></div>
         </div>
 
         <!-- Step 2: Product Table with Monthly Required Qty Column (No Prices) -->
@@ -360,7 +423,7 @@
     </div>
   </main>
 
-  <script src="js/data.js"></script>
-  <script src="js/survey.js"></script>
+  <script src="js/data.js?v=2" defer></script>
+  <script src="js/survey.js?v=2" defer></script>
 </body>
 </html>

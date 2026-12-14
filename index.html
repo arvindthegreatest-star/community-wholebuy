@@ -6,13 +6,7 @@
   <title>VGro — Community Wholebuy Groceries</title>
   <meta
     name="description"
-    content="Supply all South Indian dry kitchen essentials to families on the network at direct mill prices with only a flat, transparent handling charge."
-  />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
-    rel="stylesheet"
+    content="Supply all South Indian dry kitchen essentials to families on the network at direct mill prices with zero retail markup."
   />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
@@ -25,7 +19,7 @@
         Cycle #14 Open
       </span>
       <p class="cycle-banner__text">
-        Direct mill dispatch closes in <strong id="countdown-text">3d 14h 22m</strong> · Flat handling fee: <strong>₹10/kg</strong> · Zero retail markup
+        Fresh prices uploaded <strong>last Saturday</strong> · Orders collected <strong>until month-end</strong> · Area-wise dispatch <strong>first weekend of the month</strong>
       </p>
     </div>
   </div>
@@ -49,7 +43,6 @@
         <a href="#ration-form-section">Monthly Ration Form</a>
         <a href="#price-list-section">Basket Price List</a>
         <a href="#ledger">Cost Ledger</a>
-        <a href="admin.html">Admin</a>
       </nav>
 
       <div class="header-actions">
@@ -78,11 +71,11 @@
       <div class="container hero-grid">
         <div class="hero-content">
           <div class="eyebrow">Neighborhood Pantry Co-op · South Indian Dry Staples</div>
-          <h1>Kitchen essentials at mill prices. Only a flat handling charge.</h1>
+          <h1>Kitchen essentials at direct mill prices.</h1>
           <p class="hero-lead">
             Families on our network pool their monthly dry-staple rations to meet wholesale mill minimums.
-            Enter your household details, pick your monthly quantities, and get an instant, open-book price list
-            at mill-gate rates plus a flat <strong>₹10/kg</strong> handling charge.
+            Enter your household details, pick your monthly quantities, and see direct mill-gate rates
+            with zero retail markup.
           </p>
           <div class="hero-cta-row">
             <a href="survey.html" class="btn btn-primary">Open Requirement Survey Form</a>
@@ -91,7 +84,7 @@
           <div class="hero-trust-row">
             <span>✓ 104 mill-direct essentials</span>
             <span>✓ 100% open-book mill invoices</span>
-            <span>✓ Flat ₹10/kg handling charge</span>
+            <span>✓ Zero retail markup</span>
           </div>
         </div>
 
@@ -114,8 +107,8 @@
               <span class="pulse-stat__label">Avg. Savings vs. Retail</span>
             </div>
             <div class="pulse-stat">
-              <span class="pulse-stat__value">₹10/kg</span>
-              <span class="pulse-stat__label">Flat Handling Charge</span>
+              <span class="pulse-stat__value">0%</span>
+              <span class="pulse-stat__label">Retail Markup</span>
             </div>
           </div>
           <div class="pulse-card__footer">
@@ -131,30 +124,30 @@
     <section id="how-it-works" class="section section-alt no-print">
       <div class="container">
         <div class="section-header">
-          <span class="eyebrow">Simple 3-Step Cycle</span>
+          <span class="eyebrow">Monthly Operations Cycle</span>
           <h2>How neighbors unlock mill-gate pricing</h2>
-          <p>By combining 140+ family pantries into a single bulk order every month, we buy directly from paddy, dal, flour, and spice mills.</p>
+          <p>Our monthly community cycle runs on a clear schedule—from fresh mill price updates to area-wise weekend dispatch.</p>
         </div>
         <div class="steps-grid">
           <article class="step-card">
-            <span class="step-number">01</span>
-            <h3>Fill Your Monthly Ration Form</h3>
+            <span class="step-number">01 · Last Saturday</span>
+            <h3>Fresh Prices Uploaded</h3>
             <p>
-              Enter your family details and household size, then select your monthly quantities across rice, millets, flours, dals, whole spices, and pantry staples—or auto-fill our recommended ration.
+              Updated direct mill-gate prices across rice, millets, flours, dals, oils, spices, and pantry staples are uploaded on the last Saturday of every month.
             </p>
           </article>
           <article class="step-card">
-            <span class="step-number">02</span>
-            <h3>Review Your Basket Price List</h3>
+            <span class="step-number">02 · Until Month-End</span>
+            <h3>Orders Collected</h3>
             <p>
-              See an instant, line-by-line price list on your screen showing exact mill-gate cost, the flat <strong>₹10/kg</strong> handling fee, and total savings compared to retail.
+              Families submit or update their monthly required quantities up to the end of the month so we can pool neighborhood demand together.
             </p>
           </article>
           <article class="step-card">
-            <span class="step-number">03</span>
-            <h3>Weigh, Pack &amp; Hub Pickup</h3>
+            <span class="step-number">03 · First Weekend</span>
+            <h3>Area-Wise Dispatch</h3>
             <p>
-              Bulk sacks are weighed into food-safe kraft bags by neighborhood stewards and dropped at your local street hub for weekend pickup.
+              Pooled bulk orders are weighed, packed, and dispatched area-wise during the first weekend of the month.
             </p>
           </article>
         </div>
@@ -286,7 +279,7 @@
           <div>
             <span class="eyebrow">Live Itemized Quote</span>
             <h2>Your Basket Price List</h2>
-            <p>Updates live with every staple and quantity you select above—showing mill cost + ₹10/kg handling.</p>
+            <p>Updates live with every staple and quantity you select above—showing direct mill-gate cost vs. retail.</p>
           </div>
           <div class="price-list-actions">
             <button type="button" class="btn btn-secondary btn-sm" id="copy-whatsapp-btn">
@@ -330,8 +323,6 @@
                   <th class="num">Qty Required</th>
                   <th class="num">Mill / kg</th>
                   <th class="num">Mill Cost</th>
-                  <th class="num" id="pl-handling-th">Handling (₹10/kg)</th>
-                  <th class="num">Line Total</th>
                   <th class="num">Retail Savings</th>
                 </tr>
               </thead>
@@ -350,42 +341,42 @@
       </div>
     </section>
 
-    <!-- Transparent Handling Charge Ledger & Savings Calculator -->
+    <!-- Open-Book Mill Pooling & Savings Calculator -->
     <section id="ledger" class="section no-print">
       <div class="container ledger-layout">
         <div class="ledger-panel">
           <span class="eyebrow">Open-Book Accounting</span>
-          <h2>Where the ₹10/kg handling charge goes</h2>
+          <h2>How direct mill pooling saves you money</h2>
           <p class="ledger-intro">
-            We never mark up food. The flat <strong>₹10 per kg</strong> handling charge strictly covers the physical cost of moving bulk mill sacks into your kitchen.
+            We never mark up food. Families pool their monthly quantities to buy directly from mills at wholesale sack rates, with packing and logistics worked out separately per product and quantity variety.
           </p>
 
           <div class="ledger-rows">
             <div class="ledger-row">
               <div class="ledger-row__info">
-                <strong>Food-Grade Kraft Bags &amp; Batch Labels</strong>
-                <span>Moisture-lined 2 kg / 5 kg / 10 kg bags + mill lot stamps</span>
+                <strong>Direct Mill-Gate Bulk Purchase</strong>
+                <span>Wholesale paddy, dal, oil, and spice mill rates without middlemen</span>
               </div>
-              <span class="ledger-row__cost">₹3 / kg</span>
+              <span class="ledger-row__cost">Mill Rate</span>
             </div>
             <div class="ledger-row">
               <div class="ledger-row__info">
-                <strong>Mill-to-Neighborhood Freight</strong>
-                <span>Shared flatbed delivery from regional mills to sorting room</span>
+                <strong>Food-Grade Packing &amp; Sorting</strong>
+                <span>Tailored per product type and quantity variety</span>
               </div>
-              <span class="ledger-row__cost">₹4 / kg</span>
+              <span class="ledger-row__cost">At Cost</span>
             </div>
             <div class="ledger-row">
               <div class="ledger-row__info">
-                <strong>Weighing, Sealing &amp; Hub Steward Stipend</strong>
-                <span>Calibrated scale packing &amp; local drop-hub coordination</span>
+                <strong>Shared Mill-to-Neighborhood Freight</strong>
+                <span>Split across all participating families in the cycle</span>
               </div>
-              <span class="ledger-row__cost">₹3 / kg</span>
+              <span class="ledger-row__cost">Shared</span>
             </div>
             <div class="ledger-row ledger-row--total">
               <div class="ledger-row__info">
                 <strong>VGro Profit / Retail Margin</strong>
-                <span>Community-owned non-profit cooperative rule</span>
+                <span>Community-owned cooperative rule</span>
               </div>
               <span class="ledger-row__cost">₹0 / kg</span>
             </div>
@@ -417,20 +408,12 @@
               <span>Estimated Supermarket Cost</span>
               <span class="mono strikethrough" id="calc-retail">₹7,696</span>
             </div>
-            <div class="calc-result-row">
-              <span>Mill-Gate Staple Cost</span>
-              <span class="mono" id="calc-mill">₹4,940</span>
-            </div>
-            <div class="calc-result-row">
-              <span>Flat Handling Charge (₹10/kg)</span>
-              <span class="mono" id="calc-handling">₹520</span>
-            </div>
             <div class="calc-result-row calc-result-row--highlight">
               <div>
-                <strong>Your VGro Monthly Total</strong>
-                <small id="calc-annual-savings">Saves ~₹26,832 per year</small>
+                <strong>Estimated Mill-Gate Total</strong>
+                <small id="calc-annual-savings">Saves ~₹33,072 per year</small>
               </div>
-              <strong class="mono calc-total" id="calc-total">₹5,460</strong>
+              <strong class="mono calc-total" id="calc-total">₹4,940</strong>
             </div>
           </div>
         </div>
@@ -443,13 +426,12 @@
     <div class="container footer-inner">
       <div>
         <strong>VGro — Community Wholebuy Groceries</strong>
-        <p>Direct mill prices + ₹10/kg flat handling charge. Operated by neighborhood families.</p>
+        <p>Direct mill prices with zero retail markup. Operated by neighborhood families.</p>
       </div>
       <div class="footer-links">
         <a href="#ration-form-section">Monthly Ration Form</a>
         <a href="#price-list-section">Basket Price List</a>
         <a href="#ledger">Cost Ledger</a>
-        <a href="admin.html">Admin (Update Prices)</a>
       </div>
     </div>
   </footer>
@@ -467,7 +449,7 @@
     <div class="basket-drawer__header">
       <div>
         <h2 id="basket-title">Family Basket</h2>
-        <p class="basket-subtitle">Cycle #14 · Direct Mill + Handling</p>
+        <p class="basket-subtitle">Cycle #14 · Direct Mill Pool</p>
       </div>
       <button type="button" class="icon-btn" id="close-basket-btn" aria-label="Close Family Basket">
         ✕
@@ -486,10 +468,6 @@
           <span>Mill-Gate Subtotal</span>
           <span class="mono" id="receipt-mill">₹0.00</span>
         </div>
-        <div class="receipt-row">
-          <span>Handling Charge (₹10/kg)</span>
-          <span class="mono" id="receipt-handling">₹0.00</span>
-        </div>
         <div class="receipt-row receipt-row--savings">
           <span>Estimated Savings vs. Retail</span>
           <span class="mono" id="receipt-savings">₹0.00</span>
@@ -507,7 +485,7 @@
     </div>
   </aside>
 
-  <script src="js/data.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/data.js?v=2" defer></script>
+  <script src="js/app.js?v=2" defer></script>
 </body>
 </html>

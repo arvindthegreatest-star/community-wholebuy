@@ -7,7 +7,7 @@ export default async function handler(req, res) {
   try {
     const sql = getSql();
     await ensureSchema(sql);
-    await sql`DELETE FROM submissions`;
+    await sql`TRUNCATE TABLE submissions RESTART IDENTITY CASCADE`;
     return res.status(200).json({ ok: true });
   } catch (err) {
     return res.status(500).json({ error: err.message || "Server error" });

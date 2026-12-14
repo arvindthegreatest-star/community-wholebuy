@@ -1,6 +1,5 @@
 (() => {
   let products = [];
-  let googleSheetWebhookUrl = (VGroStore.getSettings().googleSheetWebhookUrl || "").trim();
   let activeCategory = "all";
   let searchQuery = "";
   const quantities = {};
@@ -30,6 +29,7 @@
     grocer: document.getElementById("s-grocer"),
     expense: document.getElementById("s-expense"),
     notes: document.getElementById("s-notes"),
+    existingBanner: document.getElementById("s-existing-banner"),
     plName: document.getElementById("s-pl-name"),
     plMeta: document.getElementById("s-pl-meta"),
     plSize: document.getElementById("s-pl-size"),
@@ -111,6 +111,7 @@
             <td><strong>${safeName}</strong></td>
             <td class="num" style="width: 430px;">
               <div style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 0.35rem; flex-wrap: nowrap;">
+                <button type="button" class="qty-preset-btn" data-custom-add="-0.5" data-id="${escapeHtml(cp.id)}" aria-label="Subtract 500g for ${safeName}">-500g</button>
                 <button type="button" class="qty-btn" data-custom-step="dec" data-id="${escapeHtml(cp.id)}" aria-label="Decrease 50g for ${safeName}">−</button>
                 <input
                   type="number"
@@ -249,6 +250,7 @@
                 <td><strong>${p.name}</strong></td>
                 <td class="num" style="width: 400px;">
                   <div style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 0.35rem; flex-wrap: nowrap;">
+                    <button type="button" class="qty-preset-btn" data-add="-0.5" data-id="${p.id}" aria-label="Subtract 500g for ${p.name}">-500g</button>
                     <button type="button" class="qty-btn" data-step="dec" data-id="${p.id}" aria-label="Decrease 50g for ${p.name}">−</button>
                     <input
                       type="number"
@@ -344,18 +346,61 @@
     `;
   }
 
-  async function sendToGoogleSheet(payload) {
-    if (!googleSheetWebhookUrl) return false;
+  let lastLoadedPhone = "";
+
+  function normalizePhone(phone) {
+    const digits = String(phone || "").replace(/\D/g, "");
+    return digits.length > 10 ? digits.slice(-10) : digits;
+  }
+
+  async function lookupExistingByPhone() {
+    const rawPhone = els.phone ? els.phone.value.trim() : "";
+    const norm = normalizePhone(rawPhone);
+    if (norm.length < 7 || norm === lastLoadedPhone) return;
+
     try {
-      await fetch(googleSheetWebhookUrl, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
+      const res = await fetch(`/api/submissions?phone=${encodeURIComponent(rawPhone)}`);
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!data.found || !data.submission) {
+        lastLoadedPhone = "";
+        if (els.existingBanner) els.existingBanner.hidden = true;
+        return;
+      }
+
+      const sub = data.submission;
+      lastLoadedPhone = norm;
+      if (els.name) els.name.value = sub.name || "";
+      if (els.address) els.address.value = sub.address || "";
+      if (els.location) els.location.value = sub.location || "";
+      if (els.familySize) els.familySize.value = sub.familySize || 4;
+      if (els.grocer) els.grocer.value = sub.currentGrocer || "";
+      if (els.expense) els.expense.value = sub.avgMonthlyExpense > 0 ? sub.avgMonthlyExpense : "";
+      if (els.notes) els.notes.value = sub.notes || "";
+
+      Object.keys(quantities).forEach((k) => delete quantities[k]);
+      customProducts.length = 0;
+
+      (sub.items || []).forEach((it) => {
+        const inCatalog = products.some((p) => p.id === it.id);
+        if (inCatalog && it.category !== "Custom / Requested") {
+          quantities[it.id] = Number(it.qtyKg || 0);
+        } else {
+          customProducts.push({ id: it.id, name: it.name, qty: Number(it.qtyKg || 0) });
+        }
       });
-      return true;
+
+      renderCustomerBanner();
+      renderSurveyTable();
+      renderCustomProducts();
+      renderSummary();
+
+      if (els.existingBanner) {
+        els.existingBanner.hidden = false;
+        els.existingBanner.innerHTML = `<strong>Existing submission found (Form ID: <span class="mono">${escapeHtml(sub.formId)}</span>)!</strong> Your previous entries for <strong>${escapeHtml(sub.name)}</strong> have been loaded. Edit anything below and click <strong>Submit Form</strong> to update.`;
+      }
     } catch {
-      return false;
+      // Ignore lookup failures offline
     }
   }
 
@@ -363,6 +408,11 @@
     [els.name, els.phone, els.address, els.location, els.familySize, els.grocer, els.expense, els.notes].forEach((el) => {
       if (el) el.addEventListener("input", renderCustomerBanner);
     });
+
+    if (els.phone) {
+      els.phone.addEventListener("blur", lookupExistingByPhone);
+      els.phone.addEventListener("change", lookupExistingByPhone);
+    }
 
     els.tabs.addEventListener("click", (e) => {
       const btn = e.target.closest(".tab-btn");
@@ -549,10 +599,16 @@
           const data = await res.json();
           if (!res.ok) throw new Error(data.error || "Submission failed");
 
-          await sendToGoogleSheet({ ...c, items });
           const formId = data.formId || `VGRO-${String(data.submissionId).padStart(4, "0")}`;
+          lastLoadedPhone = normalizePhone(c.phone);
+          if (els.existingBanner) {
+            els.existingBanner.hidden = false;
+            els.existingBanner.innerHTML = `<strong>Form ID: <span class="mono">${escapeHtml(formId)}</span></strong> — Linked to <strong>${escapeHtml(c.phone)}</strong>. Submitting again with this phone number updates your existing entry.`;
+          }
           els.statusMsg.hidden = false;
-          els.statusMsg.innerHTML = `<strong>Form Submitted! Form ID: <span class="mono">${escapeHtml(formId)}</span></strong> — Thank you, <strong>${escapeHtml(c.name)}</strong>. Your monthly requirements have been saved.`;
+          els.statusMsg.innerHTML = data.updated
+            ? `<strong>Form Updated! Form ID: <span class="mono">${escapeHtml(formId)}</span></strong> — Thank you, <strong>${escapeHtml(c.name)}</strong>. Your existing submission for this phone number has been updated.`
+            : `<strong>Form Submitted! Form ID: <span class="mono">${escapeHtml(formId)}</span></strong> — Thank you, <strong>${escapeHtml(c.name)}</strong>. Your monthly requirements have been saved.`;
           els.statusMsg.scrollIntoView({ behavior: "smooth", block: "nearest" });
         } catch (err) {
           els.statusMsg.hidden = false;
@@ -578,33 +634,27 @@
 
   async function loadProductsFromServer() {
     try {
-      const res = await fetch("/api/catalog");
+      const res = await fetch("/api/catalog", { cache: "no-store" });
       if (!res.ok) return;
       const data = await res.json();
       if (data.settings) {
         VGroStore.saveSettings(data.settings);
-        if (typeof data.settings.googleSheetWebhookUrl === "string") {
-          googleSheetWebhookUrl = data.settings.googleSheetWebhookUrl.trim();
-        }
       }
-      if (Array.isArray(data.products) && data.products.length > 0) {
+      if (Array.isArray(data.products)) {
         VGroStore.saveCatalog(data.products);
-        loadProducts();
-        renderSurveyTable();
-        renderSummary();
       }
     } catch {
       // Fallback to localStorage/defaults
     }
   }
 
-  function init() {
-    loadProducts();
+  async function init() {
     renderCustomerBanner();
+    bindEvents();
+    await loadProductsFromServer();
+    loadProducts();
     renderSurveyTable();
     renderSummary();
-    bindEvents();
-    loadProductsFromServer();
   }
 
   init();
