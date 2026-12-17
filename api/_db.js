@@ -41,5 +41,31 @@ export async function ensureSchema(sql) {
       value TEXT NOT NULL
     )
   `;
+  await sql`
+    CREATE TABLE IF NOT EXISTS invited_phones (
+      id SERIAL PRIMARY KEY,
+      phone TEXT NOT NULL,
+      phone_norm TEXT UNIQUE NOT NULL,
+      name TEXT DEFAULT '',
+      location TEXT DEFAULT '',
+      note TEXT DEFAULT '',
+      invited_at TEXT NOT NULL
+    )
+  `;
+  await sql`
+    CREATE TABLE IF NOT EXISTS applications (
+      id SERIAL PRIMARY KEY,
+      name TEXT NOT NULL,
+      phone TEXT NOT NULL,
+      phone_norm TEXT UNIQUE NOT NULL,
+      address TEXT DEFAULT '',
+      location TEXT NOT NULL,
+      family_size INTEGER NOT NULL DEFAULT 4,
+      status TEXT NOT NULL DEFAULT 'pending',
+      notes TEXT DEFAULT '',
+      applied_at TEXT NOT NULL,
+      reviewed_at TEXT DEFAULT ''
+    )
+  `;
   schemaInitialized = true;
 }

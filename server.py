@@ -133,7 +133,7 @@ class VGroHandler(SimpleHTTPRequestHandler):
                 ).fetchall()
 
                 sub_items_rows = conn.execute(
-                    "SELECT submission_id, product_id, qty_kg FROM submission_items"
+                    "SELECT submission_id, product_id, product_name, category, qty_kg FROM submission_items ORDER BY id ASC"
                 ).fetchall()
 
             master_items = [dict(r) for r in master_rows]

@@ -158,6 +158,7 @@
 
       <div class="category-tabs" id="admin-main-tabs" style="margin-bottom: 1.25rem; border-bottom: 1px solid var(--border); padding-bottom: 0.75rem;">
         <button type="button" class="tab-btn is-active" data-main-tab="surveys">Surveys &amp; Analytics</button>
+        <button type="button" class="tab-btn" data-main-tab="invites" id="admin-tab-invites-btn">Invites &amp; Applications</button>
         <button type="button" class="tab-btn" data-main-tab="catalog">Prices &amp; Product Lists</button>
       </div>
 
@@ -313,11 +314,40 @@
                   <th style="text-align: right;">Items</th>
                   <th style="text-align: right;">Total Qty</th>
                   <th style="text-align: right;">Est. Basket Value</th>
+                  <th style="width: 110px;">Details</th>
                   <th style="width: 70px;">Remove</th>
                 </tr>
               </thead>
               <tbody id="submissions-tbody"></tbody>
             </table>
+          </div>
+
+          <div id="submission-detail-card" class="form-card" style="margin-top: 1.25rem; background: var(--bg-alt); border-left: 5px solid var(--sage);" hidden>
+            <div class="form-card__header form-card__header--wrap" style="margin-bottom: 0.75rem;">
+              <div>
+                <span class="eyebrow" id="sub-detail-form-id">VGRO-0001</span>
+                <h4 id="sub-detail-name" style="margin: 0.2rem 0 0.25rem;">Family Submission</h4>
+                <p id="sub-detail-meta" style="margin: 0; font-size: 0.85rem; color: var(--ink-secondary);"></p>
+                <p id="sub-detail-notes" style="margin: 0.35rem 0 0; font-size: 0.85rem; color: var(--sage-dark); font-weight: 600;" hidden></p>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="sub-detail-close-btn">Close</button>
+            </div>
+            <div class="admin-table-wrap">
+              <table class="admin-table" aria-label="Submitted items for selected family">
+                <thead>
+                  <tr>
+                    <th style="width: 44px;">#</th>
+                    <th>Product Name</th>
+                    <th>Category</th>
+                    <th style="text-align: right;">Qty Needed</th>
+                    <th style="text-align: right;">Mill ₹/kg</th>
+                    <th style="text-align: right;">Est. Mill Cost</th>
+                  </tr>
+                </thead>
+                <tbody id="sub-detail-tbody"></tbody>
+                <tfoot id="sub-detail-tfoot"></tfoot>
+              </table>
+            </div>
           </div>
         </div>
       </section>
@@ -481,10 +511,114 @@
           </div>
         </section>
       </div>
+
+      <div id="admin-main-invites" hidden>
+        <section class="form-card" style="margin-bottom: 1.75rem;">
+          <div class="form-card__header form-card__header--wrap">
+            <div>
+              <h3>Invite-Only Access &amp; Applications</h3>
+              <p>Review applications by neighborhood location and supply capacity, or invite phone numbers directly.</p>
+            </div>
+            <div class="admin-actions-row">
+              <button type="button" class="btn btn-secondary btn-sm" id="refresh-invites-btn">Refresh Invites</button>
+            </div>
+          </div>
+
+          <div class="category-tabs" id="admin-invite-tabs" style="margin-bottom: 1.15rem;">
+            <button type="button" class="tab-btn is-active" data-invite-tab="apps" id="admin-subtab-apps-btn">Applications (0)</button>
+            <button type="button" class="tab-btn" data-invite-tab="invited" id="admin-subtab-invited-btn">Invited Phone Numbers (0)</button>
+          </div>
+
+          <!-- Invite Sub-Tab 1: Applications -->
+          <div id="admin-inv-panel-apps">
+            <div class="admin-toolbar">
+              <div class="admin-actions-row">
+                <input
+                  type="search"
+                  id="app-location-filter"
+                  placeholder="Filter by location / neighborhood..."
+                  style="height: 38px; padding: 0 0.85rem; border: 1px solid var(--border-strong); border-radius: 8px; min-width: 240px;"
+                />
+                <select
+                  id="app-status-filter"
+                  style="height: 38px; padding: 0 0.85rem; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--bg-page);"
+                >
+                  <option value="all">All Statuses</option>
+                  <option value="pending">Pending</option>
+                  <option value="waitlisted">Waitlisted</option>
+                  <option value="approved">Approved</option>
+                  <option value="rejected">Rejected</option>
+                </select>
+              </div>
+              <span id="app-summary-label" style="font-size: 0.85rem; color: var(--ink-muted);">Pending: 0</span>
+            </div>
+            <div class="admin-table-wrap">
+              <table class="admin-table" aria-label="Membership applications">
+                <thead>
+                  <tr>
+                    <th style="width: 95px;">App ID</th>
+                    <th style="width: 135px;">Applied</th>
+                    <th>Applicant Name</th>
+                    <th>Phone</th>
+                    <th>Location</th>
+                    <th>Family</th>
+                    <th>Notes</th>
+                    <th>Status</th>
+                    <th style="min-width: 245px;">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="applications-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Invite Sub-Tab 2: Invited Phone Numbers -->
+          <div id="admin-inv-panel-invited" hidden>
+            <form id="add-invite-form" class="add-product-grid" style="margin-bottom: 1.25rem;">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="inv-phone">Phone Number *</label>
+                <input type="tel" id="inv-phone" placeholder="e.g., 9840012345" required />
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="inv-name">Family / Name</label>
+                <input type="text" id="inv-name" placeholder="e.g., Meera Sundaram" />
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="inv-location">Location / Area</label>
+                <input type="text" id="inv-location" placeholder="e.g., RT Nagar, 560032" />
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="inv-note">Note (Optional)</label>
+                <input type="text" id="inv-note" placeholder="e.g., Route A capacity" />
+              </div>
+              <div class="form-group" style="margin-bottom: 0; display: flex; align-items: flex-end;">
+                <button type="submit" class="btn btn-primary btn-sm btn-full">+ Invite Phone Number</button>
+              </div>
+            </form>
+
+            <div class="admin-table-wrap">
+              <table class="admin-table" aria-label="Invited phone numbers">
+                <thead>
+                  <tr>
+                    <th style="width: 44px;">#</th>
+                    <th>Phone</th>
+                    <th>Name</th>
+                    <th>Location</th>
+                    <th>Note</th>
+                    <th style="width: 145px;">Invited At</th>
+                    <th style="width: 80px;">Revoke</th>
+                  </tr>
+                </thead>
+                <tbody id="invites-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
     </div>
   </main>
 
-  <script src="js/data.js?v=3" defer></script>
-  <script src="js/admin.js?v=3" defer></script>
+  <script src="js/data.js?v=5" defer></script>
+  <script src="js/admin.js?v=5" defer></script>
 </body>
 </html>

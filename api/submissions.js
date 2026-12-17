@@ -89,6 +89,16 @@ export default async function handler(req, res) {
     const existingSubs = await sql`SELECT id, phone FROM submissions ORDER BY id ASC`;
     const match = norm.length >= 7 ? existingSubs.find((s) => normalizePhone(s.phone) === norm) : null;
 
+    const invCheck = norm.length >= 7
+      ? await sql`SELECT id FROM invited_phones WHERE phone_norm = ${norm} LIMIT 1`
+      : [];
+    if (!match && invCheck.length === 0) {
+      return res.status(403).json({
+        error: "Invite-only: Your phone number is not on the invited list yet. Please apply for an invite first.",
+        inviteRequired: true,
+      });
+    }
+
     const nowIso = new Date().toISOString();
     let subId;
     let updated = false;

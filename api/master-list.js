@@ -47,8 +47,9 @@ export default async function handler(req, res) {
     }));
 
     const subItemsRows = await sql`
-      SELECT submission_id, product_id, qty_kg
+      SELECT submission_id, product_id, product_name, category, qty_kg
       FROM submission_items
+      ORDER BY id ASC
     `;
 
     const totalWeight = Math.round(masterRows.reduce((acc, r) => acc + Number(r.total_qty_kg || 0), 0) * 1000) / 1000;

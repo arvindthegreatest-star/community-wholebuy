@@ -126,6 +126,13 @@
     .custom-products-list {
       margin-top: 1rem;
     }
+    .kn-name {
+      display: block;
+      font-size: 0.84rem;
+      color: var(--ink-secondary);
+      font-weight: 500;
+      margin-top: 2px;
+    }
     @media (max-width: 720px) {
       .survey-shell {
         padding: 1.25rem 0 3rem;
@@ -226,14 +233,13 @@
   <main class="survey-shell">
     <div class="container">
       <div class="survey-intro no-print">
-        <span class="eyebrow">Community Awareness Drive · Requirement Survey</span>
+        <span class="eyebrow">Invite-Only Community Pool · Requirement Survey</span>
         <h1>Monthly Grocery Requirement Survey Form</h1>
         <p style="color: var(--ink-primary); font-weight: 600; max-width: 68ch; margin-bottom: 0.5rem;">
           Inflation biting into your finances? So it does in ours. Let's solve that problem by buying for ourselves at wholesale quantities and distributing it amongst ourselves!
         </p>
         <p style="color: var(--ink-secondary); max-width: 68ch;">
-          Fill in your family details and use <strong>− / +</strong> (50 g steps) or type your <strong>Monthly Required Quantity (kg)</strong>.
-          When done, click <strong>Submit Form</strong> to submit your monthly requirement to the community pool.
+          <strong>Invite-only access:</strong> Only invited phone numbers can submit an order. If your number isn't invited yet, enter your details below and click <strong>Apply for Invite</strong>—selections are made based on neighborhood location and supply capacity.
         </p>
       </div>
 
@@ -308,11 +314,27 @@
             </div>
           </div>
 
+          <div style="margin-top: 0.9rem; display: flex; flex-wrap: wrap; gap: 0.65rem; align-items: center;">
+            <button type="button" class="btn btn-secondary btn-sm" id="s-check-invite-btn">Verify Invited Phone</button>
+            <span style="font-size: 0.84rem; color: var(--ink-muted);">Enter your phone number above to unlock the survey form, or apply for an invite.</span>
+          </div>
+
           <div id="s-existing-banner" class="order-confirmation" style="margin-top: 1rem;" hidden></div>
+
+          <div id="s-apply-box" style="margin-top: 1rem; padding: 1rem; border-radius: var(--radius-sm); background: var(--ochre-soft); border: 1px solid var(--ochre);" hidden>
+            <strong style="display: block; margin-bottom: 0.35rem; color: var(--ink-primary);">Invite-Only: Your phone number is not on the invited list yet</strong>
+            <p style="margin: 0 0 0.75rem; font-size: 0.88rem; color: var(--ink-secondary);">
+              Survey submissions are only open to invited phone numbers. We review new applications carefully based on neighborhood location and supply capacity before sending an invite.
+            </p>
+            <div style="display: flex; flex-wrap: wrap; gap: 0.65rem; align-items: center;">
+              <button type="button" class="btn btn-primary btn-sm" id="s-apply-btn">Apply for Invite</button>
+              <span id="s-apply-status" style="font-size: 0.86rem; font-weight: 600;" hidden></span>
+            </div>
+          </div>
         </div>
 
-        <!-- Step 2: Product Table with Monthly Required Qty Column (No Prices) -->
-        <div class="form-card" style="margin-top: 1.5rem;">
+        <!-- Step 2: Product Table with Monthly Required Qty Column (Unlocked only for invited phones) -->
+        <div class="form-card" id="s-step2-card" style="margin-top: 1.5rem;" hidden>
           <div class="form-card__header form-card__header--wrap">
             <div>
               <h3>2. Enter Monthly Required Quantity (kg)</h3>
@@ -372,8 +394,8 @@
         </div>
       </form>
 
-      <!-- Step 3: Live Requirement Summary & Submission (No Prices) -->
-      <section id="survey-summary" style="margin-top: 2rem;">
+      <!-- Step 3: Live Requirement Summary & Submission (Unlocked only for invited phones) -->
+      <section id="survey-summary" style="margin-top: 2rem;" hidden>
         <div class="section-header section-header--row no-print">
           <div>
             <span class="eyebrow">Step 3 · Review &amp; Submit</span>
@@ -423,7 +445,7 @@
     </div>
   </main>
 
-  <script src="js/data.js?v=2" defer></script>
-  <script src="js/survey.js?v=2" defer></script>
+  <script src="js/data.js?v=5" defer></script>
+  <script src="js/survey.js?v=5" defer></script>
 </body>
 </html>

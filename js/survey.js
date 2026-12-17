@@ -30,6 +30,12 @@
     expense: document.getElementById("s-expense"),
     notes: document.getElementById("s-notes"),
     existingBanner: document.getElementById("s-existing-banner"),
+    checkInviteBtn: document.getElementById("s-check-invite-btn"),
+    step2Card: document.getElementById("s-step2-card"),
+    step3Summary: document.getElementById("survey-summary"),
+    applyBox: document.getElementById("s-apply-box"),
+    applyBtn: document.getElementById("s-apply-btn"),
+    applyStatus: document.getElementById("s-apply-status"),
     plName: document.getElementById("s-pl-name"),
     plMeta: document.getElementById("s-pl-meta"),
     plSize: document.getElementById("s-pl-size"),
@@ -226,6 +232,15 @@
     els.plSize.textContent = `Family: ${c.familySize} ${c.familySize === 1 ? "person" : "people"}`;
   }
 
+  function getKannadaName(p) {
+    if (!p) return "";
+    return p.nameKn || (typeof KANNADA_PRODUCT_NAMES !== "undefined" && KANNADA_PRODUCT_NAMES[p.id]) || "";
+  }
+
+  function getKannadaCategory(catKey) {
+    return (typeof KANNADA_CATEGORY_LABELS !== "undefined" && KANNADA_CATEGORY_LABELS[catKey]) || "";
+  }
+
   function renderSurveyTable() {
     const q = searchQuery.trim().toLowerCase();
     const categoriesToShow =
@@ -235,7 +250,8 @@
       .map((catKey) => {
         const list = products.filter((p) => {
           const catOk = p.category === catKey;
-          const qOk = !q || p.name.toLowerCase().includes(q);
+          const kn = getKannadaName(p);
+          const qOk = !q || p.name.toLowerCase().includes(q) || kn.toLowerCase().includes(q);
           return catOk && qOk;
         });
 
@@ -244,10 +260,14 @@
         const rowsHtml = list
           .map((p, idx) => {
             const qty = Number(quantities[p.id] || 0);
+            const kn = getKannadaName(p);
             return `
               <tr class="${qty > 0 ? "is-selected" : ""}">
                 <td class="mono" style="width: 48px;">${idx + 1}</td>
-                <td><strong>${p.name}</strong></td>
+                <td>
+                  <strong>${escapeHtml(p.name)}</strong>
+                  ${kn ? `<span class="kn-name">${escapeHtml(kn)}</span>` : ""}
+                </td>
                 <td class="num" style="width: 400px;">
                   <div style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 0.35rem; flex-wrap: nowrap;">
                     <button type="button" class="qty-preset-btn" data-add="-0.5" data-id="${p.id}" aria-label="Subtract 500g for ${p.name}">-500g</button>
@@ -275,10 +295,11 @@
           })
           .join("");
 
+        const knCat = getKannadaCategory(catKey);
         return `
           <div class="ration-category-block">
             <div class="ration-category-title">
-              <span>${CATEGORY_LABELS[catKey] || catKey}</span>
+              <span>${CATEGORY_LABELS[catKey] || catKey}${knCat ? ` · ${escapeHtml(knCat)}` : ""}</span>
               <span class="ration-category-count">${list.length} items</span>
             </div>
             <div class="survey-table-wrap" style="border: none; border-radius: 0;">
@@ -327,14 +348,20 @@
 
     els.plTbody.innerHTML = selected
       .map(
-        (e, i) => `
+        (e, i) => {
+          const kn = getKannadaName(e.p);
+          return `
         <tr>
           <td class="mono">${i + 1}</td>
-          <td><strong>${escapeHtml(e.p.name)}</strong></td>
+          <td>
+            <strong>${escapeHtml(e.p.name)}</strong>
+            ${kn ? `<span class="kn-name">${escapeHtml(kn)}</span>` : ""}
+          </td>
           <td style="color: var(--ink-muted); font-size: 0.82rem;">${escapeHtml(CATEGORY_LABELS[e.p.category] || e.p.category)}</td>
           <td class="num"><strong>${formatWeight(e.qty)}</strong></td>
         </tr>
-      `
+      `;
+        }
       )
       .join("");
 
@@ -347,57 +374,104 @@
   }
 
   let lastLoadedPhone = "";
+  let isPhoneInvited = false;
 
   function normalizePhone(phone) {
     const digits = String(phone || "").replace(/\D/g, "");
     return digits.length > 10 ? digits.slice(-10) : digits;
   }
 
-  async function lookupExistingByPhone() {
+  function setSurveyUnlocked(unlocked) {
+    isPhoneInvited = Boolean(unlocked);
+    if (els.step2Card) els.step2Card.hidden = !unlocked;
+    if (els.step3Summary) els.step3Summary.hidden = !unlocked;
+  }
+
+  async function lookupExistingByPhone(force = false) {
     const rawPhone = els.phone ? els.phone.value.trim() : "";
     const norm = normalizePhone(rawPhone);
-    if (norm.length < 7 || norm === lastLoadedPhone) return;
+    if (norm.length < 7) {
+      lastLoadedPhone = "";
+      setSurveyUnlocked(false);
+      if (els.existingBanner) els.existingBanner.hidden = true;
+      if (els.applyBox) els.applyBox.hidden = true;
+      return;
+    }
+    if (!force && norm === lastLoadedPhone) return;
 
     try {
-      const res = await fetch(`/api/submissions?phone=${encodeURIComponent(rawPhone)}`);
-      if (!res.ok) return;
-      const data = await res.json();
-      if (!data.found || !data.submission) {
-        lastLoadedPhone = "";
-        if (els.existingBanner) els.existingBanner.hidden = true;
+      const [invRes, subRes] = await Promise.all([
+        fetch(`/api/invites?phone=${encodeURIComponent(rawPhone)}`, { cache: "no-store" }),
+        fetch(`/api/submissions?phone=${encodeURIComponent(rawPhone)}`, { cache: "no-store" })
+      ]);
+      const invData = invRes.ok ? await invRes.json() : { invited: false };
+      const subData = subRes.ok ? await subRes.json() : { found: false };
+
+      lastLoadedPhone = norm;
+
+      if (subData.found && subData.submission) {
+        setSurveyUnlocked(true);
+        if (els.applyBox) els.applyBox.hidden = true;
+
+        const sub = subData.submission;
+        if (els.name) els.name.value = sub.name || "";
+        if (els.address) els.address.value = sub.address || "";
+        if (els.location) els.location.value = sub.location || "";
+        if (els.familySize) els.familySize.value = sub.familySize || 4;
+        if (els.grocer) els.grocer.value = sub.currentGrocer || "";
+        if (els.expense) els.expense.value = sub.avgMonthlyExpense > 0 ? sub.avgMonthlyExpense : "";
+        if (els.notes) els.notes.value = sub.notes || "";
+
+        Object.keys(quantities).forEach((k) => delete quantities[k]);
+        customProducts.length = 0;
+
+        (sub.items || []).forEach((it) => {
+          const inCatalog = products.some((p) => p.id === it.id);
+          if (inCatalog && it.category !== "Custom / Requested") {
+            quantities[it.id] = Number(it.qtyKg || 0);
+          } else {
+            customProducts.push({ id: it.id, name: it.name, qty: Number(it.qtyKg || 0) });
+          }
+        });
+
+        renderCustomerBanner();
+        renderSurveyTable();
+        renderCustomProducts();
+        renderSummary();
+
+        if (els.existingBanner) {
+          els.existingBanner.hidden = false;
+          els.existingBanner.innerHTML = `<strong>✓ Invited Member · Existing submission found (Form ID: <span class="mono">${escapeHtml(sub.formId)}</span>)!</strong> Your previous entries for <strong>${escapeHtml(sub.name)}</strong> have been loaded. Edit anything below and click <strong>Submit Form</strong> to update.`;
+        }
         return;
       }
 
-      const sub = data.submission;
-      lastLoadedPhone = norm;
-      if (els.name) els.name.value = sub.name || "";
-      if (els.address) els.address.value = sub.address || "";
-      if (els.location) els.location.value = sub.location || "";
-      if (els.familySize) els.familySize.value = sub.familySize || 4;
-      if (els.grocer) els.grocer.value = sub.currentGrocer || "";
-      if (els.expense) els.expense.value = sub.avgMonthlyExpense > 0 ? sub.avgMonthlyExpense : "";
-      if (els.notes) els.notes.value = sub.notes || "";
-
-      Object.keys(quantities).forEach((k) => delete quantities[k]);
-      customProducts.length = 0;
-
-      (sub.items || []).forEach((it) => {
-        const inCatalog = products.some((p) => p.id === it.id);
-        if (inCatalog && it.category !== "Custom / Requested") {
-          quantities[it.id] = Number(it.qtyKg || 0);
-        } else {
-          customProducts.push({ id: it.id, name: it.name, qty: Number(it.qtyKg || 0) });
+      if (invData.invited) {
+        setSurveyUnlocked(true);
+        if (els.applyBox) els.applyBox.hidden = true;
+        if (invData.invite) {
+          if (els.name && !els.name.value.trim() && invData.invite.name) els.name.value = invData.invite.name;
+          if (els.location && !els.location.value.trim() && invData.invite.location) els.location.value = invData.invite.location;
+          renderCustomerBanner();
         }
-      });
+        if (els.existingBanner) {
+          els.existingBanner.hidden = false;
+          els.existingBanner.innerHTML = `<strong>✓ Invited Phone Verified!</strong> You can fill out your monthly requirement quantities below and click <strong>Submit Form</strong>.`;
+        }
+        return;
+      }
 
-      renderCustomerBanner();
-      renderSurveyTable();
-      renderCustomProducts();
-      renderSummary();
-
-      if (els.existingBanner) {
-        els.existingBanner.hidden = false;
-        els.existingBanner.innerHTML = `<strong>Existing submission found (Form ID: <span class="mono">${escapeHtml(sub.formId)}</span>)!</strong> Your previous entries for <strong>${escapeHtml(sub.name)}</strong> have been loaded. Edit anything below and click <strong>Submit Form</strong> to update.`;
+      setSurveyUnlocked(false);
+      if (els.existingBanner) els.existingBanner.hidden = true;
+      if (els.applyBox) els.applyBox.hidden = false;
+      if (els.applyStatus) {
+        if (invData.application) {
+          els.applyStatus.hidden = false;
+          els.applyStatus.style.color = "var(--sage-dark)";
+          els.applyStatus.textContent = `Application ${invData.application.appCode} is currently "${invData.application.status}".`;
+        } else {
+          els.applyStatus.hidden = true;
+        }
       }
     } catch {
       // Ignore lookup failures offline
@@ -410,8 +484,64 @@
     });
 
     if (els.phone) {
-      els.phone.addEventListener("blur", lookupExistingByPhone);
-      els.phone.addEventListener("change", lookupExistingByPhone);
+      els.phone.addEventListener("blur", () => lookupExistingByPhone(false));
+      els.phone.addEventListener("change", () => lookupExistingByPhone(false));
+    }
+
+    if (els.checkInviteBtn) {
+      els.checkInviteBtn.addEventListener("click", () => {
+        const rawPhone = els.phone ? els.phone.value.trim() : "";
+        if (normalizePhone(rawPhone).length < 7) {
+          if (els.phone) els.phone.focus();
+          return;
+        }
+        lookupExistingByPhone(true);
+      });
+    }
+
+    if (els.applyBtn) {
+      els.applyBtn.addEventListener("click", async () => {
+        const c = getCustomer();
+        if (!c.name || normalizePhone(c.phone).length < 7 || !c.location) {
+          if (els.applyStatus) {
+            els.applyStatus.hidden = false;
+            els.applyStatus.style.color = "var(--danger)";
+            els.applyStatus.textContent = "Please fill in your Name, Phone Number, and Location above first.";
+          }
+          els.name.scrollIntoView({ behavior: "smooth", block: "center" });
+          return;
+        }
+        els.applyBtn.disabled = true;
+        els.applyBtn.textContent = "Applying...";
+        try {
+          const res = await fetch("/api/applications", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(c)
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || "Application failed");
+          if (data.alreadyInvited) {
+            lastLoadedPhone = "";
+            await lookupExistingByPhone();
+            return;
+          }
+          if (els.applyStatus) {
+            els.applyStatus.hidden = false;
+            els.applyStatus.style.color = "var(--sage-dark)";
+            els.applyStatus.textContent = `Application ${data.appCode} received (${data.status})! We'll invite you once your neighborhood slot opens.`;
+          }
+        } catch (err) {
+          if (els.applyStatus) {
+            els.applyStatus.hidden = false;
+            els.applyStatus.style.color = "var(--danger)";
+            els.applyStatus.textContent = err.message;
+          }
+        } finally {
+          els.applyBtn.disabled = false;
+          els.applyBtn.textContent = "Apply for Invite";
+        }
+      });
     }
 
     els.tabs.addEventListener("click", (e) => {
@@ -597,6 +727,14 @@
             body: JSON.stringify({ ...c, items })
           });
           const data = await res.json();
+          if (res.status === 403 && data.inviteRequired) {
+            isPhoneInvited = false;
+            if (els.applyBox) {
+              els.applyBox.hidden = false;
+              els.applyBox.scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+            throw new Error(data.error);
+          }
           if (!res.ok) throw new Error(data.error || "Submission failed");
 
           const formId = data.formId || `VGRO-${String(data.submissionId).padStart(4, "0")}`;

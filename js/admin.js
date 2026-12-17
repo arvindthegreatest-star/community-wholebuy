@@ -41,10 +41,36 @@
     masterMillCost: document.getElementById("master-mill-cost"),
     masterTbody: document.getElementById("master-tbody"),
     submissionsTbody: document.getElementById("submissions-tbody"),
+    subDetailCard: document.getElementById("submission-detail-card"),
+    subDetailFormId: document.getElementById("sub-detail-form-id"),
+    subDetailName: document.getElementById("sub-detail-name"),
+    subDetailMeta: document.getElementById("sub-detail-meta"),
+    subDetailNotes: document.getElementById("sub-detail-notes"),
+    subDetailTbody: document.getElementById("sub-detail-tbody"),
+    subDetailTfoot: document.getElementById("sub-detail-tfoot"),
+    subDetailCloseBtn: document.getElementById("sub-detail-close-btn"),
     adminDbTabs: document.getElementById("admin-db-tabs"),
     adminMainTabs: document.getElementById("admin-main-tabs"),
     mainSurveys: document.getElementById("admin-main-surveys"),
+    mainInvites: document.getElementById("admin-main-invites"),
     mainCatalog: document.getElementById("admin-main-catalog"),
+    tabInvitesBtn: document.getElementById("admin-tab-invites-btn"),
+    adminInviteTabs: document.getElementById("admin-invite-tabs"),
+    subtabAppsBtn: document.getElementById("admin-subtab-apps-btn"),
+    subtabInvitedBtn: document.getElementById("admin-subtab-invited-btn"),
+    invPanelApps: document.getElementById("admin-inv-panel-apps"),
+    invPanelInvited: document.getElementById("admin-inv-panel-invited"),
+    refreshInvitesBtn: document.getElementById("refresh-invites-btn"),
+    appLocationFilter: document.getElementById("app-location-filter"),
+    appStatusFilter: document.getElementById("app-status-filter"),
+    appSummaryLabel: document.getElementById("app-summary-label"),
+    applicationsTbody: document.getElementById("applications-tbody"),
+    addInviteForm: document.getElementById("add-invite-form"),
+    invPhone: document.getElementById("inv-phone"),
+    invName: document.getElementById("inv-name"),
+    invLocation: document.getElementById("inv-location"),
+    invNote: document.getElementById("inv-note"),
+    invitesTbody: document.getElementById("invites-tbody"),
     adminCatalogTabs: document.getElementById("admin-catalog-tabs"),
     catPanelTable: document.getElementById("admin-cat-panel-table"),
     catPanelAdd: document.getElementById("admin-cat-panel-add"),
@@ -462,12 +488,24 @@
       });
     }
 
+    if (els.subDetailCloseBtn) {
+      els.subDetailCloseBtn.addEventListener("click", () => {
+        if (els.subDetailCard) els.subDetailCard.hidden = true;
+      });
+    }
+
     if (els.submissionsTbody) {
       els.submissionsTbody.addEventListener("click", async (e) => {
+        const viewBtn = e.target.closest("button[data-view-sub]");
+        if (viewBtn) {
+          showSubmissionDetail(Number(viewBtn.dataset.viewSub));
+          return;
+        }
         const btn = e.target.closest("button[data-del-sub]");
         if (!btn) return;
         const id = btn.dataset.delSub;
         await fetch(`/api/submissions/${id}`, { method: "DELETE" });
+        if (els.subDetailCard) els.subDetailCard.hidden = true;
         loadMasterList();
         showStatus(`Removed submission #${id} and recalculated Master Purchase List.`);
       });
@@ -482,7 +520,96 @@
           b.classList.toggle("is-active", b === btn);
         });
         if (els.mainSurveys) els.mainSurveys.hidden = tab !== "surveys";
+        if (els.mainInvites) els.mainInvites.hidden = tab !== "invites";
         if (els.mainCatalog) els.mainCatalog.hidden = tab !== "catalog";
+      });
+    }
+
+    if (els.adminInviteTabs) {
+      els.adminInviteTabs.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-invite-tab]");
+        if (!btn) return;
+        const tab = btn.dataset.inviteTab;
+        els.adminInviteTabs.querySelectorAll("button[data-invite-tab]").forEach((b) => {
+          b.classList.toggle("is-active", b === btn);
+        });
+        if (els.invPanelApps) els.invPanelApps.hidden = tab !== "apps";
+        if (els.invPanelInvited) els.invPanelInvited.hidden = tab !== "invited";
+      });
+    }
+
+    if (els.refreshInvitesBtn) {
+      els.refreshInvitesBtn.addEventListener("click", loadInvitesAndApps);
+    }
+
+    if (els.appLocationFilter) {
+      els.appLocationFilter.addEventListener("input", renderApplications);
+    }
+    if (els.appStatusFilter) {
+      els.appStatusFilter.addEventListener("change", renderApplications);
+    }
+
+    if (els.applicationsTbody) {
+      els.applicationsTbody.addEventListener("click", async (e) => {
+        const actBtn = e.target.closest("button[data-app-action]");
+        if (actBtn) {
+          const id = Number(actBtn.dataset.appId);
+          const action = actBtn.dataset.appAction;
+          const res = await fetch("/api/applications", {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id, action })
+          });
+          if (res.ok) {
+            await loadInvitesAndApps();
+            showStatus(
+              action === "approve"
+                ? "Application approved & phone number added to Invited list!"
+                : `Application status updated (${action}).`
+            );
+          }
+          return;
+        }
+        const delBtn = e.target.closest("button[data-app-del]");
+        if (delBtn) {
+          await fetch(`/api/applications?id=${delBtn.dataset.appDel}`, { method: "DELETE" });
+          await loadInvitesAndApps();
+          showStatus("Removed application.");
+        }
+      });
+    }
+
+    if (els.addInviteForm) {
+      els.addInviteForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const phone = els.invPhone.value.trim();
+        const name = els.invName.value.trim();
+        const location = els.invLocation.value.trim();
+        const note = els.invNote.value.trim();
+        if (!phone) return;
+        const res = await fetch("/api/invites", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ phone, name, location, note })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showStatus(data.error || "Could not invite phone number.");
+          return;
+        }
+        els.addInviteForm.reset();
+        await loadInvitesAndApps();
+        showStatus(`Invited ${phone}${name ? ` (${name})` : ""}! They can now submit the survey form.`);
+      });
+    }
+
+    if (els.invitesTbody) {
+      els.invitesTbody.addEventListener("click", async (e) => {
+        const btn = e.target.closest("button[data-inv-del]");
+        if (!btn) return;
+        await fetch(`/api/invites?id=${btn.dataset.invDel}`, { method: "DELETE" });
+        await loadInvitesAndApps();
+        showStatus("Revoked invite for that phone number.");
       });
     }
 
@@ -513,6 +640,78 @@
         if (els.panelSubmissions) els.panelSubmissions.hidden = tab !== "submissions";
       });
     }
+  }
+
+  function showSubmissionDetail(subId) {
+    if (!els.subDetailCard) return;
+    const sub = (lastMasterData.submissions || []).find((s) => Number(s.id) === subId);
+    if (!sub) return;
+
+    const formId = sub.form_id || `VGRO-${String(sub.id).padStart(4, "0")}`;
+    const subDate = sub.submitted_at ? new Date(sub.submitted_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : "";
+    const metaParts = [
+      sub.phone ? `Ph: ${sub.phone}` : "",
+      sub.address || "",
+      sub.location || "",
+      `Family: ${sub.family_size} ${Number(sub.family_size) === 1 ? "person" : "people"}`,
+      sub.current_grocer ? `Grocer: ${sub.current_grocer}` : "",
+      Number(sub.avg_monthly_expense) > 0 ? `Reported Spend: ${formatMoney(Number(sub.avg_monthly_expense))}` : "",
+      subDate ? `Submitted: ${subDate}` : ""
+    ].filter(Boolean);
+
+    els.subDetailFormId.textContent = formId;
+    els.subDetailName.textContent = sub.customer_name;
+    els.subDetailMeta.textContent = metaParts.join(" · ");
+    if (sub.notes) {
+      els.subDetailNotes.hidden = false;
+      els.subDetailNotes.textContent = `Notes: ${sub.notes}`;
+    } else {
+      els.subDetailNotes.hidden = true;
+    }
+
+    const items = (lastMasterData.submissionItems || []).filter((it) => Number(it.submission_id) === subId);
+    let totalQty = 0;
+    let totalCost = 0;
+
+    if (items.length === 0) {
+      els.subDetailTbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color: var(--ink-muted); padding: 1rem;">No items found for this submission.</td></tr>`;
+      els.subDetailTfoot.innerHTML = "";
+    } else {
+      els.subDetailTbody.innerHTML = items
+        .map((it, idx) => {
+          const match = products.find((p) => p.id === it.product_id);
+          const name = it.product_name || (match ? match.name : it.product_id);
+          const cat = it.category || (match ? match.category : "");
+          const qty = Number(it.qty_kg || 0);
+          const millPrice = match ? Number(match.millPricePerKg) || 0 : 0;
+          const cost = millPrice * qty;
+          totalQty += qty;
+          totalCost += cost;
+          return `
+            <tr>
+              <td class="mono">${idx + 1}</td>
+              <td><strong>${escapeAttr(name)}</strong></td>
+              <td style="color: var(--ink-muted); font-size: 0.8rem;">${escapeAttr(CATEGORY_LABELS[cat] || cat)}</td>
+              <td class="mono" style="text-align: right;"><strong>${formatWeight(qty)}</strong></td>
+              <td class="mono" style="text-align: right;">${millPrice > 0 ? formatMoney(millPrice) : "TBD"}</td>
+              <td class="mono" style="text-align: right;"><strong>${formatMoney(cost)}</strong></td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      els.subDetailTfoot.innerHTML = `
+        <tr>
+          <td colspan="3"><strong>TOTAL (${items.length} items)</strong></td>
+          <td class="mono" style="text-align: right;"><strong>${formatWeight(totalQty)}</strong></td>
+          <td class="mono" style="text-align: right;">—</td>
+          <td class="mono" style="text-align: right; color: var(--sage);"><strong>${formatMoney(totalCost)}</strong></td>
+        </tr>
+      `;
+    }
+
+    els.subDetailCard.hidden = false;
+    els.subDetailCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
   function formatWeight(kg) {
@@ -715,7 +914,7 @@
       }
 
       if (data.submissions.length === 0) {
-        els.submissionsTbody.innerHTML = `<tr><td colspan="12" style="text-align:center; color: var(--ink-muted); padding: 1.25rem;">No family submissions recorded yet.</td></tr>`;
+        els.submissionsTbody.innerHTML = `<tr><td colspan="13" style="text-align:center; color: var(--ink-muted); padding: 1.25rem;">No family submissions recorded yet.</td></tr>`;
       } else {
         els.submissionsTbody.innerHTML = data.submissions
           .map((s) => {
@@ -736,6 +935,9 @@
               <td class="mono" style="text-align: right;"><strong>${formatWeight(s.total_qty_kg)}</strong></td>
               <td class="mono" style="text-align: right;"><strong>${formatMoney(basketVal)}</strong></td>
               <td>
+                <button type="button" class="btn btn-secondary btn-sm" data-view-sub="${s.id}">View Items</button>
+              </td>
+              <td>
                 <button type="button" class="btn btn-danger-outline btn-sm" data-del-sub="${s.id}" title="Delete submission">✕</button>
               </td>
             </tr>
@@ -748,8 +950,122 @@
     }
   }
 
+  let cachedInvites = [];
+  let cachedApps = [];
+
+  async function loadInvitesAndApps() {
+    try {
+      const [invRes, appRes] = await Promise.all([
+        fetch("/api/invites", { cache: "no-store" }),
+        fetch("/api/applications", { cache: "no-store" })
+      ]);
+      if (invRes.ok) {
+        const invData = await invRes.json();
+        cachedInvites = invData.invites || [];
+      }
+      if (appRes.ok) {
+        const appData = await appRes.json();
+        cachedApps = appData.applications || [];
+      }
+      const pendingCount = cachedApps.filter((a) => a.status === "pending").length;
+      if (els.tabInvitesBtn) {
+        els.tabInvitesBtn.textContent = pendingCount > 0 ? `Invites & Applications (${pendingCount} pending)` : "Invites & Applications";
+      }
+      if (els.subtabAppsBtn) els.subtabAppsBtn.textContent = `Applications (${cachedApps.length})`;
+      if (els.subtabInvitedBtn) els.subtabInvitedBtn.textContent = `Invited Phone Numbers (${cachedInvites.length})`;
+      renderApplications();
+      renderInvites();
+    } catch {
+      // Ignore offline
+    }
+  }
+
+  function renderApplications() {
+    if (!els.applicationsTbody) return;
+    const locQ = (els.appLocationFilter ? els.appLocationFilter.value : "").trim().toLowerCase();
+    const stFilter = els.appStatusFilter ? els.appStatusFilter.value : "all";
+    const pendingCount = cachedApps.filter((a) => a.status === "pending").length;
+    const waitlistedCount = cachedApps.filter((a) => a.status === "waitlisted").length;
+    const approvedCount = cachedApps.filter((a) => a.status === "approved").length;
+    if (els.appSummaryLabel) {
+      els.appSummaryLabel.textContent = `Pending: ${pendingCount} · Waitlisted: ${waitlistedCount} · Approved: ${approvedCount}`;
+    }
+
+    const filtered = cachedApps.filter((a) => {
+      const locOk = !locQ || `${a.location} ${a.address} ${a.name}`.toLowerCase().includes(locQ);
+      const stOk = stFilter === "all" || a.status === stFilter;
+      return locOk && stOk;
+    });
+
+    if (filtered.length === 0) {
+      els.applicationsTbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color: var(--ink-muted); padding: 1.25rem;">No applications match this filter.</td></tr>`;
+      return;
+    }
+
+    els.applicationsTbody.innerHTML = filtered
+      .map((a) => {
+        const appliedDate = a.applied_at ? new Date(a.applied_at).toLocaleString("en-IN", { dateStyle: "short", timeStyle: "short" }) : "—";
+        const badgeColor =
+          a.status === "approved"
+            ? "var(--sage)"
+            : a.status === "waitlisted"
+            ? "var(--ochre)"
+            : a.status === "rejected"
+            ? "var(--danger)"
+            : "var(--ink-primary)";
+        return `
+          <tr>
+            <td class="mono"><strong>${escapeAttr(a.appCode || `APP-${a.id}`)}</strong></td>
+            <td style="font-size: 0.8rem; color: var(--ink-muted);">${escapeAttr(appliedDate)}</td>
+            <td><strong>${escapeAttr(a.name)}</strong></td>
+            <td class="mono">${escapeAttr(a.phone)}</td>
+            <td><strong>${escapeAttr(a.location)}</strong>${a.address ? `<br /><small style="color:var(--ink-muted);">${escapeAttr(a.address)}</small>` : ""}</td>
+            <td class="mono">${a.family_size}</td>
+            <td style="font-size: 0.82rem; color: var(--ink-secondary);">${escapeAttr(a.notes || "—")}</td>
+            <td style="font-weight: 700; color: ${badgeColor}; text-transform: capitalize;">${escapeAttr(a.status)}</td>
+            <td>
+              <div style="display: flex; flex-wrap: wrap; gap: 0.3rem;">
+                ${a.status !== "approved" ? `<button type="button" class="btn btn-primary btn-sm" data-app-action="approve" data-app-id="${a.id}">Approve &amp; Invite</button>` : ""}
+                ${a.status !== "waitlisted" && a.status !== "approved" ? `<button type="button" class="btn btn-secondary btn-sm" data-app-action="waitlist" data-app-id="${a.id}">Waitlist</button>` : ""}
+                ${a.status !== "rejected" && a.status !== "approved" ? `<button type="button" class="btn btn-danger-outline btn-sm" data-app-action="reject" data-app-id="${a.id}">Reject</button>` : ""}
+                <button type="button" class="btn btn-danger-outline btn-sm" data-app-del="${a.id}" title="Delete application">✕</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      })
+      .join("");
+  }
+
+  function renderInvites() {
+    if (!els.invitesTbody) return;
+    if (cachedInvites.length === 0) {
+      els.invitesTbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color: var(--ink-muted); padding: 1.25rem;">No invited phone numbers yet. Add one above or approve an application.</td></tr>`;
+      return;
+    }
+    els.invitesTbody.innerHTML = cachedInvites
+      .map((inv, idx) => {
+        const dt = inv.invited_at ? new Date(inv.invited_at).toLocaleString("en-IN", { dateStyle: "short", timeStyle: "short" }) : "—";
+        return `
+          <tr>
+            <td class="mono">${idx + 1}</td>
+            <td class="mono"><strong>${escapeAttr(inv.phone)}</strong></td>
+            <td>${escapeAttr(inv.name || "—")}</td>
+            <td>${escapeAttr(inv.location || "—")}</td>
+            <td style="font-size: 0.82rem; color: var(--ink-secondary);">${escapeAttr(inv.note || "—")}</td>
+            <td style="font-size: 0.8rem; color: var(--ink-muted);">${escapeAttr(dt)}</td>
+            <td>
+              <button type="button" class="btn btn-danger-outline btn-sm" data-inv-del="${inv.id}" title="Revoke invite">Revoke</button>
+            </td>
+          </tr>
+        `;
+      })
+      .join("");
+  }
+
   renderTable();
   initFromServer();
   loadMasterList();
+  loadInvitesAndApps();
   bindEvents();
 })();
